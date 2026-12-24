@@ -99,6 +99,7 @@ main{flex:1;padding-block:0 40px}
 .blank button{margin-top:12px;max-width:100%;overflow-wrap:anywhere}
 .foot{padding-block:16px calc(24px + var(--bar) + var(--sb));color:var(--mute);font-size:14px}
 .foot p{margin:0 0 4px}
+.foot a{color:inherit}
 .foot div{display:flex;gap:20px}
 .foot button{font-size:14px;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--mute)}
 .dot{position:fixed;z-index:30;width:10px;height:10px;border-radius:3px;pointer-events:none}
@@ -304,7 +305,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
 
 <main class="wrap" id="main" role="tabpanel"><div class="blank"><h2>Lädt …</h2></div></main>
 
-<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
+<footer class="wrap foot"><p>Streaming-Daten von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><p id="note" hidden></p><div><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
 
 <button type="button" class="hot fab" data-go="add" aria-label="Titel hinzufügen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="bar" aria-label="Hauptmenü">
@@ -498,7 +499,7 @@ $('tst').addEventListener('click',e=>{const b=e.target.closest('button'),it=item
 
 // ---- where it streams in Germany (JustWatch)
 let P={on:new Set(),found:[],touched:false,done:false,run:0};
-const PFN={'netflix standard with ads':'Netflix','amazon prime video':'Prime Video','amazon prime video with ads':'Prime Video','amazon prime video free with ads':'Prime Video','disney plus':'Disney+','apple tv plus':'Apple TV+','apple tv':'Apple TV+','paramount plus':'Paramount+','paramount+ with ads':'Paramount+','joyn plus':'Joyn','rtl plus':'RTL+','anime digital network':'ADN','wow':'WOW','max':'HBO Max'};
+const PFN={'netflix standard with ads':'Netflix','amazon prime video':'Prime Video','amazon prime video with ads':'Prime Video','amazon prime video free with ads':'Prime Video','disney plus':'Disney+','apple tv plus':'Apple TV+','apple tv':'Apple TV+','paramount plus':'Paramount+','paramount+ with ads':'Paramount+','joyn plus':'Joyn','rtl plus':'RTL+','anime digital network':'ADN','animation digital network':'ADN','wow':'WOW','max':'HBO Max'};
 const JWQ='query S($q:String!){popularTitles(country:DE,first:8,filter:{searchQuery:$q}){edges{node{objectType content(country:DE,language:"de"){title originalTitle originalReleaseYear externalIds{imdbId}} offers(country:DE,platform:WEB){monetizationType package{clearName}}}}}}';
 function services(offers){
   const st=offers.filter(o=>/^(FLATRATE|FREE|ADS)$/.test(o.monetizationType)).map(o=>o.package.clearName.trim().replace(/,/g,' ').replace(/^Crunchyroll (Amazon|Apple TV) Channel$/i,'Crunchyroll'));
@@ -509,9 +510,26 @@ function services(offers){
   return l.sort((a,b)=>rank(a)-rank(b));
 }
 // null = title unknown there; throws when the service is unreachable
-// JustWatch knows it exactly but answers only some addresses. Otherwise Wikidata and AniList: who made it, who lists it
+// TMDB has the JustWatch data for Germany. The key is public on purpose: free, read only, replaceable
+const TMDB='46dcc198944b107c1bd9bf789bd7f78c',tmdbGet=(p,q='')=>getJSON(`https://api.themoviedb.org/3/${p}?api_key=${TMDB}${q}`);
+async function tmdb(x){
+  const tt=/^tt\d+$/.test(x.tt||'')?x.tt:/^tt\d+$/.test(x.ref||'')?x.ref:'';let film=x.type?isFilm(x):x.kind==='Film',id;
+  if(tt){const d=await tmdbGet('find/'+tt,'&external_source=imdb_id'),m=d.movie_results?.[0],v=d.tv_results?.[0];if(m||v){film=!!m;id=(m||v).id}}
+  // no IMDb number (some anime): only an exact name from about the same year
+  if(!id)for(const kind of x.kind==='Anime'||x.type==='Anime'?['tv','movie']:[film?'movie':'tv']){
+    const all=new Set([x.title,...(x.names||[])].map(norm)),d=await tmdbGet('search/'+kind,'&language=de-DE&query='+encodeURIComponent(x.title));
+    const m=(d.results||[]).find(r=>[r.title,r.name,r.original_title,r.original_name].some(t=>t&&all.has(norm(t)))&&(!x.year||Math.abs(parseInt(r.release_date||r.first_air_date)-x.year)<=1));
+    if(m){id=m.id;film=kind==='movie';break}
+  }
+  if(!id)return null;
+  const de=(await tmdbGet(`${film?'movie':'tv'}/${id}/watch/providers`)).results?.DE||{},o=[];
+  for(const k of['flatrate','free','ads'])(de[k]||[]).forEach(p=>o.push({monetizationType:k.toUpperCase(),package:{clearName:p.provider_name}}));
+  return {list:services(o),buy:!!(de.rent||de.buy)};
+}
+// Without TMDB: JustWatch knows it exactly but answers only some addresses. Otherwise Wikidata and AniList: who made it, who lists it
 let jwDown=false;
 async function streams(x){
+  try{const r=await tmdb(x);if(r)return r}catch{}
   if(!jwDown)try{return await justwatch(x)}catch{jwDown=true;setTimeout(()=>jwDown=false,6e5)}
   return guessPf(x);
 }
@@ -853,10 +871,12 @@ async function newsLoop(){
 // titles without any platform get theirs; to entered ones only a missing Crunchyroll is added, once
 const skipP=new Set();
 async function platNext(){
-  const it=[...items.values()].find(i=>i.ref&&!i.pft&&!skipP.has(i.id)&&(!i.pf||i.type!=='Film'));if(!it)return false;
+  const it=[...items.values()].find(i=>i.ref&&!skipP.has(i.id)&&(i.pfg||!i.pft&&(!i.pf||i.type!=='Film')));if(!it)return false;
   let f;try{f=await streams({title:it.title,names:[it.title],year:it.year,ref:it.ref,kind:it.type,tt:it.tt||(/^tt/.test(it.ref)?it.ref:'')})}catch{skipP.add(it.id);await wait(1500);return true}
   const cur=items.get(it.id);
-  if(cur&&!cur.pft&&cur.ref===it.ref){const got=f?.list||[],nu={...cur,pf:(cur.pf?[...new Set([...pfList(cur),...got.filter(p=>p==='Crunchyroll')])]:got).join(', '),pft:1,pfg:f?.guess?1:0};items.set(nu.id,nu);render();await save(nu)}
+  if(it.pfg&&(!f||f.guess)){skipP.add(it.id);return true} // still only a guess: keep it, ask again next time
+  if(cur&&cur.pfg&&cur.ref===it.ref){const nu={...cur,pf:f.list.join(', '),pft:1,pfg:0};items.set(nu.id,nu);render();await save(nu)}
+  else if(cur&&!cur.pft&&cur.ref===it.ref){const got=f?.list||[],nu={...cur,pf:(cur.pf?[...new Set([...pfList(cur),...got.filter(p=>p==='Crunchyroll')])]:got).join(', '),pft:1,pfg:f?.guess?1:0};items.set(nu.id,nu);render();await save(nu)}
   await wait(900);
   return true;
 }
