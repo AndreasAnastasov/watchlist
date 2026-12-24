@@ -99,8 +99,20 @@ main{flex:1;padding-block:0 40px}
 .blank button{margin-top:12px;max-width:100%;overflow-wrap:anywhere}
 .foot{padding-block:16px calc(24px + var(--bar) + var(--sb));color:var(--mute);font-size:14px}
 .foot p{margin:0 0 4px}
+.foot .cr{margin:10px 0 0;font-size:13px}
 .foot a{color:inherit}
-.foot div{display:flex;gap:20px}
+#syn{width:min(440px,calc(100vw - 24px))}
+#syn .in{display:grid;gap:14px;padding:4px 24px 24px;overflow-y:auto;max-height:78vh}
+#syn p{margin:0;color:var(--mute);font-size:15px}
+#syn p b{color:var(--ink)}
+#syn a{color:var(--ink)}
+#syn .qr{background:#fff;border-radius:16px;padding:14px;width:min(290px,72vw);justify-self:center}
+#syn .qr svg{display:block;width:100%;height:auto}
+#syn .err{color:var(--acc2)}
+#syn form{display:grid;gap:12px}
+#syn .hot{min-height:50px}
+#syn .lnk{border:0;background:none;color:var(--mute)}
+.foot div{display:flex;gap:4px 20px;flex-wrap:wrap}
 .foot button{font-size:14px;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--mute)}
 .dot{position:fixed;z-index:30;width:10px;height:10px;border-radius:3px;pointer-events:none}
 @media(hover:hover){
@@ -224,7 +236,8 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
 @media(max-width:699px){
   :root{--bar:64px;--fab:72px}
   html{scrollbar-gutter:auto}
-  .wrap{padding:0 calc(16px + var(--sr)) 0 calc(16px + var(--sl))}
+  .wrap{padding-inline:calc(16px + var(--sl)) calc(16px + var(--sr))}
+  .foot{padding-right:calc(92px + var(--sr))}
   #hd{padding:calc(28px + var(--st)) 0 14px}
   #hd h1{font-size:46px}
   .top>.tabs,.acts .hot{display:none}
@@ -305,7 +318,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
 
 <main class="wrap" id="main" role="tabpanel"><div class="blank"><h2>Lädt …</h2></div></main>
 
-<footer class="wrap foot"><p>Streaming-Daten von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><p id="note" hidden></p><div><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
+<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="synb" hidden>Geräte verbinden</button><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><p class="cr">Streaming-Daten von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
 
 <button type="button" class="hot fab" data-go="add" aria-label="Titel hinzufügen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="bar" aria-label="Hauptmenü">
@@ -339,6 +352,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
     <div class="fa s2"><button type="button" id="del">Löschen</button><button type="submit" class="hot" id="ok">Speichern</button></div>
   </form>
 </dialog>
+<dialog id="syn" aria-labelledby="synh"><div class="dh"><h2 id="synh">Geräte verbinden</h2><button type="button" class="ico" id="synx" aria-label="Schließen">✕</button></div><div class="in" id="synin"></div></dialog>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo">Rückgängig</button><div id="tst" role="group" aria-label="Deine Bewertung" hidden></div></div>
 <div id="inst"></div>
 
@@ -429,9 +443,9 @@ function render(){
   }).join(''));
 }
 
-function put(it){it.upd=Date.now();items.set(it.id,it);render();Promise.resolve(save(it)).catch(()=>flash('Speichern fehlgeschlagen'))}
+function put(it){it.upd=it.ed=Date.now();items.set(it.id,it);render();Promise.resolve(save(it)).catch(()=>flash('Speichern fehlgeschlagen'))}
 // put a title back exactly as it was
-function restore(it){items.set(it.id,it);render();Promise.resolve(save(it)).catch(()=>flash('Speichern fehlgeschlagen'))}
+function restore(it){it.ed=Date.now();items.set(it.id,it);render();Promise.resolve(save(it)).catch(()=>flash('Speichern fehlgeschlagen'))}
 function moveOn(it,st,from){
   const old={...it},r=from?.getBoundingClientRect();put({...it,st});navigator.vibrate?.(12);if(r)burst(r);
   flash(st==='fertig'?`„${it.title}“ geschaut. Wie war’s?`:`„${it.title}“ läuft jetzt`,()=>restore({...items.get(it.id),st:old.st,rate:old.rate,upd:old.upd}),st==='fertig'?it.id:null);
@@ -963,7 +977,7 @@ $('impf').addEventListener('change',async e=>{
     if(!x||typeof x.id!=='string'||!/^[\w-]{1,80}$/.test(x.id)||!str(x.title).trim())continue;
     const cur=items.get(x.id)||[...items.values()].find(i=>x.ref?i.ref===x.ref:!i.ref&&norm(i.title)===norm(x.title)&&i.type===x.type);
     if(cur&&(cur.upd||0)>=(+x.upd||0))continue;
-    const it={id:cur?.id||x.id,title:str(x.title),type:TY.includes(x.type)?x.type:'Serie',st:ST[x.st]?x.st:'geplant',rate:Math.min(5,Math.max(0,x.rate|0)),upd:+x.upd||Date.now(),added:+x.added||Date.now(),pft:x.pft?1:0,nf:x.nf?1:0,rts:+x.rts||0,nx:null};
+    const it={id:cur?.id||x.id,title:str(x.title),type:TY.includes(x.type)?x.type:'Serie',st:ST[x.st]?x.st:'geplant',rate:Math.min(5,Math.max(0,x.rate|0)),upd:+x.upd||Date.now(),added:+x.added||Date.now(),ed:Date.now(),pft:x.pft?1:0,nf:x.nf?1:0,rts:+x.rts||0,nx:null};
     for(const k of['pf','note','img','ref','year','tt','imdb'])it[k]=str(x[k]);
     items.set(it.id,it);cur?neu++:add++;
     try{await save(it)}catch{render();return flash('Speichern fehlgeschlagen')}
@@ -988,6 +1002,97 @@ function drawIcon(){
   return c.toDataURL('image/png');
 }
 
+// ---- the same list on every device: one file in a private GitHub project
+// the key stays on the device; it is never part of this page
+const REPO='AndreasAnastasov/watchlist-daten',FILE='liste.json',SITE='https://andreasanastasov.github.io/watchlist/',TK='watchlist-sync',GK='watchlist-del';
+const gone=()=>{try{return JSON.parse(localStorage.getItem(GK)||'{}')}catch{return {}}};
+const key=()=>{try{return localStorage.getItem(TK)||''}catch{return ''}};
+let writeAll=null,syT,syAt=0,syBusy=false,syMore=false,syErr='',syDue=0;
+async function gh(path,opt={}){
+  const r=await fetch(`https://api.github.com/repos/${REPO}${path}`,{cache:'no-store',signal:AbortSignal.timeout(15000),...opt,headers:{Authorization:'Bearer '+key(),Accept:'application/vnd.github+json'}});
+  if(r.ok)return r.json();const e=Error('github '+r.status);e.status=r.status;throw e;
+}
+const to64=t=>{const b=new TextEncoder().encode(t);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+const from64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const edOf=i=>i.ed||i.upd||0,newer=(a,b)=>edOf(a)-edOf(b)||(a.mod||0)-(b.mod||0);
+const pack=(m,d)=>JSON.stringify({v:1,items:[...m.values()].sort((a,b)=>a.id<b.id?-1:1),del:Object.fromEntries(Object.entries(d).sort())});
+// what was changed last wins, title by title; deleted stays deleted unless it was changed afterwards
+function merge(mine,theirs,d1,d2){
+  const del={...d1},out=new Map(mine),old=Date.now()-180*864e5;
+  for(const [i,t] of Object.entries(d2))del[i]=Math.max(del[i]||0,+t||0);
+  const same=i=>i.ref||norm(i.title)+'|'+i.type,twin=new Map([...mine.values()].filter(i=>!theirs.has(i.id)).map(i=>[same(i),i]));
+  for(const it of theirs.values()){
+    const m=out.get(it.id);if(m){if(newer(it,m)>=0)out.set(it.id,it);continue}
+    // entered on both devices before they were connected: keep one
+    const t=twin.get(same(it));if(t&&out.has(t.id)&&!(del[it.id]>=edOf(it))&&!(del[t.id]>=edOf(t))){const n=newer(it,t)||(it.id<t.id?1:-1),lose=n>0?t:it;out.delete(t.id);out.set((n>0?it:t).id,n>0?it:t);del[lose.id]=Math.max(Date.now(),edOf(lose));continue}
+    out.set(it.id,it);
+  }
+  for(const [i,t] of Object.entries(del)){const it=out.get(i);if(it&&edOf(it)>t)delete del[i];else{out.delete(i);if(t<old)delete del[i]}}
+  return {out,del};
+}
+function changed(ms){if(!key())return;const due=Date.now()+ms;if(syDue&&syDue<due)return;syDue=due;clearTimeout(syT);syT=setTimeout(sync,ms)}
+async function sync(force){
+  if(!key()||!writeAll)return;if(syBusy){syMore=true;return}
+  syBusy=true;syDue=0;clearTimeout(syT);
+  try{for(let n=0;;n++){
+    let d=null;try{d=await gh('/contents/'+FILE)}catch(e){if(e.status!==404)throw e;await gh('')} // 404: no file yet, or no access at all
+    let far={items:[],del:{}},raw='';
+    if(d){raw=from64(d.content||(await gh('/git/blobs/'+d.sha)).content);far=JSON.parse(raw)}
+    const theirs=new Map((Array.isArray(far.items)?far.items:[]).filter(i=>i&&typeof i.id==='string'&&typeof i.title==='string').map(i=>[i.id,i]));
+    const before=pack(items,gone()),{out,del}=merge(items,theirs,gone(),far.del||{}),text=pack(out,del);
+    if(text!==before){items.clear();out.forEach((v,k)=>items.set(k,v));localStorage.setItem(GK,JSON.stringify(del));await writeAll();render();backfill()}
+    if(text!==raw||force===true){
+      try{await gh('/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:'Liste abgeglichen',content:to64(text),...(d?{sha:d.sha}:{})})})}
+      catch(e){if((e.status===409||e.status===422)&&n<3){await wait(400+Math.random()*900);continue}throw e} // the other device was faster
+    }
+    break;
+  }syAt=Date.now();syErr=''}
+  catch(e){syErr=e.status===401?'Der Schlüssel gilt nicht mehr. Erstelle einen neuen und verbinde neu.':e.status===404?'Der Schlüssel öffnet das Projekt „watchlist-daten“ nicht.':e.status===403?'Der Schlüssel darf nicht schreiben. Er braucht „Contents: Read and write“.':'Gerade keine Verbindung. Deine Änderungen gehen später raus.'}
+  finally{syBusy=false;synNote();if(syMore){syMore=false;changed(300)}}
+}
+function synNote(){
+  if(!writeAll)return;const on=!!key();$('synb').textContent=on?'Verbundene Geräte':'Geräte verbinden';
+  $('note').textContent=!on?'Deine Liste ist nur auf diesem Gerät gespeichert.':syErr||(syAt?`Abgeglichen um ${new Date(syAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`:'Wird abgeglichen …');
+}
+const keyIn=t=>(/(github_pat_\w{20,}|gh[a-z]_\w{20,})/.exec(t||'')||[])[1]||'';
+async function connect(k){
+  localStorage.setItem(TK,k);syErr='';await sync(true);
+  if(syErr&&!/keine Verbindung/.test(syErr)){const m=syErr;localStorage.removeItem(TK);syErr='';synNote();return m}
+  return '';
+}
+function startSync(){
+  const k=keyIn(location.hash);
+  if(k){history.replaceState(null,'',location.pathname+location.search);connect(k).then(m=>flash(m||(syErr?syErr:'Verbunden. Deine Liste ist jetzt überall gleich.')))}
+  else sync();
+  synNote();
+  // look for news while the page is in front
+  const look=()=>{if(document.visibilityState==='visible'&&Date.now()-syAt>8000)sync()};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syDue)sync();else look()});
+  addEventListener('online',()=>sync());addEventListener('focus',look);setInterval(look,20000);
+}
+function drawSyn(err){
+  const b=$('synin');
+  if(!key()){b.innerHTML=`<p>Mit einem Schlüssel von GitHub gleichen sich deine Geräte von selbst ab. Er bleibt nur auf deinen Geräten.</p><form id="synf"><label>Schlüssel<input id="f_syn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" enterkeyhint="go"></label>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button type="submit" class="hot">Verbinden</button></form><p><a href="https://github.com/settings/personal-access-tokens/new?name=Watchlist&description=Watchlist%20abgleichen&expires_in=365&contents=write" target="_blank" rel="noopener noreferrer">Schlüssel bei GitHub erstellen</a></p>`;return}
+  b.innerHTML=`<p>${esc($('note').textContent)}</p><button type="button" class="hot" data-y="qr">Handy verbinden</button><button type="button" data-y="copy">Schlüssel kopieren</button><button type="button" class="lnk" data-y="off">Dieses Gerät trennen</button>`;
+}
+$('synb').addEventListener('click',()=>{drawSyn();$('syn').showModal()});
+$('synx').addEventListener('click',()=>$('syn').close());
+$('syn').addEventListener('close',()=>{$('synin').innerHTML=''});
+$('syn').addEventListener('submit',async e=>{
+  e.preventDefault();const k=keyIn($('f_syn').value),b=e.target.querySelector('button');
+  if(!k)return drawSyn('Das ist kein GitHub-Schlüssel. Er beginnt mit github_pat_.');
+  b.disabled=true;b.textContent='Verbinde …';const m=await connect(k);if($('syn').open)drawSyn(m);if(!m&&$('syn').open&&!syErr)$('synin').insertAdjacentHTML('afterbegin','<p><b>Verbunden.</b></p>');
+});
+$('syn').addEventListener('click',async e=>{
+  if(e.target===$('syn'))return $('syn').close();
+  const b=e.target.closest('[data-y]'),a=b?.dataset.y;if(!a)return;
+  if(a==='off'){localStorage.removeItem(TK);syErr='';syAt=0;synNote();return drawSyn()}
+  if(a==='copy'){try{await navigator.clipboard.writeText(key());b.textContent='Kopiert'}catch{b.textContent='Kopieren geht hier nicht'}return}
+  if(!self.qrcode)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.integrity='sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1';s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)})}catch{b.textContent='Dafür brauchst du Internet';return}
+  const q=self.qrcode(0,'M');q.addData(SITE+'#k='+key());q.make();if(!$('syn').open)return;
+  $('synin').innerHTML=`<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><p>Scanne den Code mit der Handy-Kamera. Zeig ihn niemandem, er öffnet deine Liste.</p><p>Liegt die Watchlist auf dem iPhone schon als App auf dem Startbildschirm? Dann im geöffneten Safari unten auf „Verbundene Geräte“, den Schlüssel kopieren und in der App einfügen.</p>`;
+});
+
 // storage
 function localMode(why){
   const K='watchlist-v1';
@@ -995,8 +1100,10 @@ function localMode(why){
   const write=async()=>{localStorage.setItem(K,JSON.stringify([...items.values()]))};
   addEventListener('storage',e=>{if(e.key!==K)return;items.clear();read().forEach(it=>items.set(it.id,it));render()});
   navigator.storage?.persist?.().catch(()=>{});
-  read().forEach(it=>items.set(it.id,it));save=write;remove=write;
-  $('note').textContent=why;$('note').hidden=false;loaded=true;render();backfill();
+  read().forEach(it=>items.set(it.id,it));save=it=>{it.mod=Date.now();changed(it.mod-(it.ed||0)<3000?1500:15000);return write()};
+  remove=id=>{const d=gone();d[id]=Date.now();localStorage.setItem(GK,JSON.stringify(d));changed(1500);return write()};
+  writeAll=write;$('synb').hidden=false;
+  $('note').textContent=why;$('note').hidden=false;loaded=true;render();backfill();startSync();
 }
 async function boot(){
   const cl=self.claude;
