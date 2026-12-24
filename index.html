@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Meine Watchlist</title>
+<meta name="claude:search" content="Eine persönliche Watchlist für Serien, Animes und Filme über mehrere Streaming-Plattformen hinweg, gestaltet wie eine Streaming-App. Titel erscheinen als Poster, gruppiert nach Status, mit einer Weiterschauen-Leiste, Plattform-Filtern, einem Knopf zum schnellen Abhaken und einem Zufallsvorschlag für den Abend. Auf dem Handy mit Leiste am unteren Rand. Dunkles Kino-Design, ähnlich Netflix oder Trakt.">
+<meta name="theme-color" content="#0e0e13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Watchlist">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e13;--bg2:#17171f;--line:#2a2a35;--ink:#f4f3f7;--mute:#a5a2b3;--acc:#ff4d5e;--hot:#e0324a;--acc2:#ffb3ba;--gold:#f5c518;--ok:#1a8552;
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--bar:0px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:#3a3a48 var(--bg);scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);padding:0 18px;font-weight:600;touch-action:manipulation;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 calc(20px + var(--sr)) 0 calc(20px + var(--sl))}
+.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* header */
+#hd{padding:calc(26px + var(--st)) 0 0}
+.top{display:flex;gap:18px;align-items:center;justify-content:space-between}
+.ttl{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+#hd h1{font-size:52px;text-transform:uppercase}
+#hd h1 span{color:var(--acc)}
+#stats{color:var(--mute);font-size:15px;font-weight:500}
+.acts{display:flex;gap:10px}
+.acts button{display:inline-flex;align-items:center;gap:8px}
+/* search, tabs, filters */
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + var(--st)) 0 12px;margin-top:8px;border-bottom:1px solid var(--line)}
+.row1{display:grid;grid-template-columns:auto minmax(160px,1fr) auto;gap:12px;align-items:center}
+.sb{position:relative}
+.sb .ic{position:absolute;left:15px;top:11px;color:var(--mute);pointer-events:none}
+#q{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 14px 0 46px;font-size:16px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{flex:none;min-height:40px;padding:0 14px;font-weight:500;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.chip i,.ft i{width:9px;height:9px;border-radius:50%;flex:none}
+.chip em{font-style:normal;color:var(--mute);font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.chip[aria-pressed=true] em{color:#555}
+#pfs{margin-top:10px}
+#flt{display:none}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.tabs button{min-height:44px;border:0;border-radius:12px;background:none;color:var(--mute);font:400 19px/1 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;padding:0 16px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--hot);color:#fff}
+.tabs em{font:600 13px/1 Inter,sans-serif;margin-left:4px}
+#bar{display:none}
+/* list */
+main{padding:4px 0 40px;min-height:50vh}
+.sec{margin-top:26px}
+.sec>.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec h2{font-size:28px;text-transform:uppercase}
+.sec .cnt{color:var(--mute);font-weight:600}
+.sec .tog{margin-left:auto;font-size:14px}
+.on1{margin-top:16px}
+.shelf,.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.shelf{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.tile{position:relative}
+.poster{display:block;width:100%;min-height:0;padding:0;border:0;border-radius:14px;background:none;text-align:left;font-weight:400;color:var(--ink)}
+.poster:active{transform:scale(.97)}
+.box{display:block;position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--line)}
+.art,.box .im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bt{position:absolute;inset:52px 12px 12px;display:flex;align-items:flex-end;font:400 21px/1.08 Anton,sans-serif;text-transform:uppercase;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.pic .bt{display:none}
+.nx{position:absolute;left:8px;bottom:8px;font-size:12px;line-height:1.3;font-weight:700;padding:4px 8px;border-radius:7px;background:var(--ok);color:#fff}
+.tt{margin-top:9px;font-size:15px;font-weight:600;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.ft{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:var(--mute)}
+.ft span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ft u{text-decoration:none;font-weight:700;color:var(--gold);white-space:nowrap}
+.done .box .im,.done .art{filter:grayscale(.6) brightness(.75)}
+.qk{position:absolute;top:0;right:0;width:52px;height:52px;padding:0;border:0;background:none;display:grid;place-items:center}
+.qk span{width:36px;height:36px;border-radius:50%;background:rgba(14,14,19,.82);color:#fff;display:grid;place-items:center;transition:background .15s ease}
+.qk .ic{width:18px;height:18px;stroke-width:2.6}
+.qk:active{transform:scale(.88)}
+.qk:active span{background:var(--hot)}
+.imdb{display:inline-block;background:var(--gold);color:#111;font:700 12px/1.5 Inter,system-ui,sans-serif;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.blank{text-align:center;padding:52px 20px;border-radius:22px;background:var(--bg2);color:var(--mute);margin-top:26px}
+.blank h2{color:var(--ink);font-size:32px;text-transform:uppercase;margin-bottom:8px}
+.blank button{margin-top:12px;max-width:100%;overflow-wrap:anywhere}
+.foot{padding-block:20px calc(32px + var(--bar) + var(--sb));color:var(--mute);font-size:14px}
+.foot p{margin:0 0 12px;max-width:62ch}
+.foot div{display:flex;gap:8px;flex-wrap:wrap}
+.foot button{font-size:14px;color:var(--ink)}
+.dot{position:fixed;z-index:30;width:10px;height:10px;border-radius:3px;pointer-events:none}
+@media(hover:hover){
+  .poster:hover .box{outline:3px solid var(--ink);outline-offset:3px}
+  .qk:hover span{background:var(--hot)}
+  .tabs button:not([aria-selected=true]):hover{color:var(--ink)}
+}
+*{scrollbar-width:thin;scrollbar-color:#3a3a48 transparent}
+.shelf,#sug,#s2{scrollbar-width:none}
+.shelf::-webkit-scrollbar,#sug::-webkit-scrollbar,#s2::-webkit-scrollbar{display:none}
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:26px;padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg2);color:var(--ink);overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(6,6,10,.78);backdrop-filter:blur(6px)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+#frm{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+#frm[data-step="1"] .s2,#frm[data-step="2"] .s1{display:none!important}
+#frm[data-step="2"] #s2{animation:slide .22s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(22px)}}
+.dh{display:flex;align-items:center;gap:12px;padding:18px 20px 12px 24px}
+.dh h2{font-size:32px;text-transform:uppercase;margin-right:auto}
+.ico{width:44px;padding:0;display:grid;place-items:center;font-size:18px;background:var(--bg)}
+label,.lb{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:9px 14px;font-size:16px;font-weight:400;color:var(--ink);width:100%}
+/* step 1: search */
+#s1{padding:0 24px;display:grid;gap:14px;min-height:0;flex:1}
+#f_q{min-height:58px;font-size:20px;border-radius:18px;padding:0 20px;border-width:2px}
+#f_q:focus{outline:0;border-color:var(--acc)}
+#sug{height:min(54dvh,500px);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));align-content:start;gap:16px 14px;padding:4px 4px 34px;-webkit-mask:linear-gradient(#000 calc(100% - 40px),transparent);mask:linear-gradient(#000 calc(100% - 40px),transparent)}
+#sug .o{cursor:pointer;border-radius:16px;position:relative;transition:transform .15s ease;scroll-margin:40px 0}
+#sug .o:hover{transform:translateY(-3px)}
+#sug .o[aria-selected=true] .pp,#sug .o:hover .pp{outline:3px solid var(--acc);outline-offset:2px}
+.pp{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--line);position:relative}
+.pp::before{content:'🎬';position:absolute;inset:0;display:grid;place-items:center;font-size:26px;opacity:.35}
+.up .pp::before{font-size:16px}
+.pp .im{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+#sug b{margin-top:8px;font-size:14px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sug small{color:var(--mute);font-size:12.5px}
+#sug .rt{position:absolute;top:8px;left:8px}
+#sug .msg{grid-column:1/-1;align-self:center;text-align:center;color:var(--mute);padding:70px 20px;margin:0}
+#sug .sk{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.4}}
+/* step 2: details */
+#s2{-webkit-mask:linear-gradient(#000 calc(100% - 30px),transparent);mask:linear-gradient(#000 calc(100% - 30px),transparent);padding:4px 24px 34px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;overflow-y:auto;min-height:0;align-items:start}
+#pv{display:grid;gap:8px}
+#pv button{font-size:14px;min-height:40px;padding:0 10px;background:var(--bg)}
+#pv button.lnk{background:none;border:0;color:var(--mute);min-height:32px}
+.fs{display:grid;gap:16px}
+#f_title{font:400 26px/1.1 Anton,sans-serif;letter-spacing:.01em;min-height:54px}
+#meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mute);font-size:14px}
+#meta:empty,#pfh:empty,#pfseg:empty{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;font-weight:500;font-size:14px;padding:0 15px;background:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+#tseg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#111}
+#pfseg{display:flex;flex-wrap:wrap;gap:6px}
+#pfseg .chip{background:var(--bg)}
+#pfseg .chip[aria-pressed=true]{background:var(--ink)}
+#pfseg .chip[aria-pressed=false]{opacity:.65}
+#pfh{font-size:13px;font-weight:400}
+.pfr{display:flex;gap:12px;align-items:center}.cb{position:relative;width:220px;flex:none}
+.cb input{min-height:44px;padding-right:48px}
+#pfb{position:absolute;right:3px;top:3px;bottom:3px;width:42px;min-height:0;padding:0;border:0;border-radius:11px;background:none;display:grid;place-items:center;color:var(--mute)}
+#pfb:hover{background:var(--line);color:var(--ink)}
+#pfb svg{transition:transform .15s ease}.cb.open #pfb svg{transform:rotate(180deg)}
+#pfl{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid #3a3a48;border-radius:16px;background:#1d1d27;color:var(--ink);max-height:280px;overflow-y:auto;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#pfl .i{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:11px;cursor:pointer;font-size:15px;font-weight:500}
+#pfl .i.act,#pfl .i:hover{background:#2f2f3d}
+#pfl .i i{width:10px;height:10px;border-radius:50%;flex:none}
+#pfl .i u{margin-left:auto;text-decoration:none;color:var(--acc);font-weight:700}
+#stars{display:flex}
+#stars button{width:40px;padding:0;background:none;border:0;font-size:26px;line-height:1;color:#3d3b49;transition:transform .12s ease}
+#stars button.on{color:#f5c518}
+#stars button:hover{transform:scale(1.18)}
+.two2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end}
+#f_note{resize:none;field-sizing:content;max-height:140px;scrollbar-width:none;display:block}
+.fa{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:14px 24px 18px;border-top:1px solid var(--line)}
+.fa .hot{min-height:50px;padding:0 28px}
+#del{margin-right:auto;color:var(--acc2);background:none;border-color:transparent;padding:0 8px}
+#nxbox{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px 16px;font-size:14px}
+#nxbox:empty{display:none}
+#nxbox .big{font-size:16px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#nxbox p{margin:0;color:var(--mute)}
+#nxbox a{color:var(--ink);text-decoration:none;display:block;padding:8px 0;border-top:1px solid var(--line);line-height:1.35}
+#nxbox a:hover{color:var(--acc2)}
+#nxbox a small{display:block;color:var(--mute);margin-top:2px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:#3a3a48;color:#fff}
+.tag.fix{background:#1f9d61}.tag.rum{background:#f5c518;color:#111}
+/* coming soon */
+.ups.lg{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.lg .up{grid-template-columns:104px minmax(0,1fr);gap:18px;padding:12px;align-items:start}
+.lg .up .pp{width:104px;border-radius:12px}
+.lg .up b{font:400 23px/1.08 Anton,sans-serif;text-transform:uppercase;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:4px}
+.lg .up .w{font-size:15px;font-weight:600;margin:6px 0 8px}
+.lg .up .h{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--mute)}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.up{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border-radius:18px;padding:10px;font-weight:400;min-height:0;transition:transform .15s ease,border-color .15s ease}
+.up:hover{transform:translateY(-2px);border-color:#4a4a5a}
+.up .pp{border-radius:9px;width:54px}
+.up b{display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up .w{display:block;margin:3px 0 6px;font-size:14px}
+.up .l{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}
+.up .l span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pfseg .chip[aria-pressed=false]{opacity:1}
+#pick .pp::before{content:none}
+#pick .bt{inset:16px;font-size:28px;text-align:left}
+/* new: details order, quick pick, toast, phone */
+.tw{display:grid;gap:8px}
+.pvb{display:grid;gap:4px}
+#s2 .lb{gap:8px}
+#pv .pp{box-shadow:none}
+#frm.tch #cb,#frm.tch #pfb{display:none}
+#frm.tch.more #cb{display:block;width:100%}
+#frm.tch .pfr{flex-direction:column;align-items:stretch;gap:8px}
+#pick{width:min(420px,calc(100vw - 24px));text-align:center}
+#pick .in{padding:22px 22px 20px;display:grid;gap:12px;justify-items:center}
+#pick .pp{width:min(230px,52vw,34dvh);border-radius:16px}
+#pick.roll .pp{animation:roll .09s linear infinite alternate}
+@keyframes roll{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+#pick.land .pp{animation:land .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{from{transform:scale(.86)}}
+#pick small{font-size:14px;font-weight:600;color:var(--mute)}
+#pick h2{font-size:32px;text-transform:uppercase;overflow-wrap:anywhere}
+#pick p{margin:0;color:var(--mute);font-size:15px}
+#pick .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px}
+#pick .row button{min-height:50px;padding:0 10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--bar) + var(--sb));transform:translateX(-50%);background:#fff;color:#111;border-radius:20px;padding:8px 8px 8px 18px;display:none;gap:4px 12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:20;font-weight:600;width:max-content;max-width:calc(100vw - 24px)}
+.toast.show{display:grid;grid-template-columns:minmax(0,1fr) auto;animation:up .25s cubic-bezier(.2,1.3,.4,1)}
+@keyframes up{from{transform:translate(-50%,30px);opacity:0}}
+#tmsg{padding:8px 10px 8px 0;line-height:1.3;overflow-wrap:anywhere}
+.toast>button{background:#111;border:0;color:#fff;border-radius:14px}
+#tst{grid-column:1/-1;display:flex;align-items:center;margin-left:-8px}
+#tst button{width:44px;padding:0;border:0;background:none;color:#c9c7d1;font-size:27px;line-height:1}
+#tst button.on{color:#e09600}
+#inst{position:fixed;right:16px;bottom:calc(16px + var(--bar) + var(--sb));z-index:15}
+@media(max-width:699px){
+  :root{--bar:64px}
+  html{scrollbar-gutter:auto}
+  .wrap{padding:0 calc(16px + var(--sr)) 0 calc(16px + var(--sl))}
+  #hd{padding-top:calc(14px + var(--st))}
+  .ttl{width:100%;justify-content:space-between}
+  #hd h1{font-size:32px}
+  #stats{font-size:14px}
+  .acts,.ctl .tabs{display:none}
+  .ctl{margin-top:0;padding:calc(10px + var(--st)) 0 10px}
+  #hd+.ctl{margin-top:calc(-1*var(--st))}
+  .row1{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .sb{grid-column:1/-1}
+  #types{flex-wrap:nowrap;gap:5px}
+  #types .chip{padding:0 11px;font-size:14px;min-height:44px}
+  #types .chip em{display:none}
+  #flt{display:grid;place-items:center;width:48px;padding:0;position:relative}
+  #flt[aria-expanded=true]{border-color:var(--ink)}
+  #flt.on{background:var(--ink);color:#111;border-color:var(--ink)}
+  #pfs{display:none;max-height:46dvh;overflow-y:auto;padding:2px}
+  .ctl.open #pfs{display:flex}
+  #pfs .chip{min-height:44px}
+  main{padding-bottom:12px}
+  .sec{margin-top:20px}
+  .sec h2{font-size:24px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+  .grid .bt{font-size:16px;inset:50px 9px 10px}
+  .grid .tt{font-size:14px;margin-top:7px}
+  .grid .ft{font-size:12px;gap:5px}
+  .grid .ft i{width:7px;height:7px}
+  .shelf{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(41vw,190px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+  .shelf .tile{scroll-snap-align:start}
+  .lg .up{grid-template-columns:84px minmax(0,1fr);gap:14px}
+  .lg .up .pp{width:84px}
+  .lg .up b{font-size:20px}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;align-items:center;padding:0 calc(8px + var(--sr)) var(--sb) calc(8px + var(--sl));height:calc(64px + var(--sb));background:var(--bg2);border-top:1px solid var(--line)}
+  #bar button{position:relative;height:60px;padding:0;border:0;background:none;border-radius:14px;color:var(--mute);font-size:12px;line-height:1.2;display:grid;place-content:center;justify-items:center;gap:4px}
+  #bar button[aria-current=page]{color:var(--ink)}
+  #bar button[aria-current=page] .ic{color:var(--acc)}
+  #bar .plus{color:var(--ink)}
+  #bar .plus .ic{box-sizing:content-box;padding:4px 12px;margin:-4px 0 -1px;border-radius:12px;background:var(--hot);color:#fff}
+  dialog,#pick{width:100vw;max-width:none;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;max-height:94dvh}
+  dialog[open]{animation:sheet .28s cubic-bezier(.2,.9,.3,1)}
+  @keyframes sheet{from{transform:translateY(100%)}}
+  #frm{max-height:94dvh}
+  #frm[data-step="1"]{height:94dvh}
+  .dh{position:relative;padding:20px 14px 10px 18px;touch-action:none}
+  .dh::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:#4a4a5a}
+  .dh h2{font-size:26px}
+  #s1{padding:0 16px;grid-template-rows:auto minmax(0,1fr)}
+  #f_q{min-height:52px;font-size:18px}
+  #sug{height:auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+  #sug .msg{padding:40px 10px}
+  #s2{padding:4px 18px 34px;grid-template-columns:96px minmax(0,1fr);gap:18px 14px;overscroll-behavior:contain}
+  #pv,.fs{display:contents}
+  #pv .pp{grid-column:1;grid-row:1;width:96px;height:144px}
+  .tw{grid-column:2;grid-row:1;align-self:center}
+  .fs>*{grid-column:1/-1}
+  .fs>.tw{grid-column:2}
+  .pvb{grid-column:1/-1;order:9;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  #pv .pvb button{min-height:44px}
+  #f_title{font-size:21px;min-height:50px;padding:9px 12px}
+  #stseg{display:grid;grid-template-columns:1fr 1fr}
+  .seg button{min-height:46px;padding:0 10px}
+  #tseg{display:grid;grid-template-columns:repeat(3,1fr)}
+  #pfseg .chip{min-height:44px}
+  .two2{grid-template-columns:minmax(0,1fr)}
+  #stars{justify-content:space-between;max-width:290px}
+  #stars button{width:52px;min-height:48px;font-size:34px}
+  .fa{padding:12px 18px calc(12px + var(--sb))}
+  .fa .hot,#manual{flex:1;min-height:52px}
+  #pick .in{padding:24px 18px calc(18px + var(--sb))}
+  .toast{width:calc(100vw - 24px)}
+}
+@media(max-width:350px){#types{gap:4px}#types .chip{padding:0 9px;font-size:13px}#flt{width:44px}}
+@media(min-width:700px) and (max-width:999px){.row1{grid-template-columns:auto minmax(0,1fr)}#types{grid-column:1/-1}}
+@media(max-height:500px){.ctl{position:static}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="hd">
+  <div class="wrap top">
+    <div class="ttl"><h1>Watch<span>list</span></h1><div id="stats">lädt …</div></div>
+    <div class="acts">
+      <button type="button" data-go="pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01" stroke-width="3"/></svg>Was schau ich heute?</button>
+      <button type="button" class="hot" data-go="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Titel</button>
+    </div>
+  </div>
+</header>
+
+<div class="ctl" id="ctl">
+  <div class="wrap">
+    <div class="row1">
+      <div class="tabs" role="tablist" id="tabs"><button type="button" role="tab" id="tab-list" data-tab="list" aria-controls="main">Watchlist <em></em></button><button type="button" role="tab" id="tab-soon" data-tab="soon" aria-controls="main">Kommt bald <em></em></button></div>
+      <div class="sb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="In deiner Liste suchen" aria-label="In deiner Liste suchen" enterkeyhint="search" autocomplete="off"></div>
+      <div class="chips" id="types" role="group" aria-label="Art"></div>
+      <button type="button" id="flt" aria-label="Nach Plattform filtern" aria-expanded="false" aria-controls="pfs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+    </div>
+    <div class="chips" id="pfs" role="group" aria-label="Plattformen"></div>
+  </div>
+</div>
+
+<main class="wrap" id="main" role="tabpanel"><div class="blank"><h2>Lädt …</h2></div></main>
+
+<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
+
+<nav id="bar" aria-label="Hauptmenü">
+  <button type="button" data-tab="list"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="16" rx="2"/><rect x="15" y="4" width="5" height="16" rx="2"/></svg>Watchlist</button>
+  <button type="button" data-tab="soon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kommt bald</button>
+  <button type="button" data-go="pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01" stroke-width="3"/></svg>Würfeln</button>
+  <button type="button" class="plus" data-go="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Titel</button>
+</nav>
+
+<dialog id="pick" aria-label="Zufallsvorschlag"></dialog>
+<dialog id="dlg" aria-labelledby="fh">
+  <form id="frm" data-step="1" autocomplete="off">
+    <div class="dh"><h2 id="fh">Was schaust du?</h2><button type="button" class="ico" id="cancel" aria-label="Schließen">✕</button></div>
+    <div id="s1" class="s1">
+      <input id="f_q" type="search" enterkeyhint="search" placeholder="Film, Serie oder Anime …" aria-label="Titel suchen" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+      <div id="sug" role="listbox" aria-label="Vorschläge"></div>
+    </div>
+    <div id="s2" class="s2">
+      <div id="pv"></div>
+      <div class="fs">
+        <div class="tw"><input id="f_title" required aria-label="Titel" enterkeyhint="done">
+        <div id="meta"></div></div>
+        <div class="lb">Status<div class="seg" id="stseg" role="group" aria-label="Status"></div></div>
+        <div class="lb">Wo läuft es?<div id="pfseg" role="group" aria-label="Plattformen"></div><div class="pfr"><div class="cb" id="cb"><input id="f_pf" placeholder="+ Plattform" aria-label="Plattform hinzufügen" role="combobox" aria-expanded="false" aria-controls="pfl" aria-autocomplete="list"><button type="button" id="pfb" tabindex="-1" aria-label="Alle Plattformen zeigen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="pfl" popover="manual" role="listbox" aria-label="Plattformen"></div><span id="pfh" role="status"></span></div></div>
+        <div class="two2"><div class="lb">Deine Bewertung<div id="stars" role="group" aria-label="Deine Bewertung"></div></div><input type="hidden" id="f_rate">
+          <label>Notiz<textarea id="f_note" rows="1" placeholder="z. B. Tipp von einem Freund"></textarea></label></div>
+        <div id="nxbox" aria-live="polite"></div>
+        <div class="lb">Art<div class="seg" id="tseg" role="group" aria-label="Art"></div></div><input type="hidden" id="f_type">
+      </div>
+    </div>
+    <div class="fa s1"><button type="button" id="manual">Ohne Vorschlag eintragen</button></div>
+    <div class="fa s2"><button type="button" id="del">Löschen</button><button type="submit" class="hot" id="ok">Speichern</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo">Rückgängig</button><div id="tst" role="group" aria-label="Deine Bewertung" hidden></div></div>
+<div id="inst"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={laeuft:'Schaue ich gerade',geplant:'Will ich sehen',pause:'Pausiert',fertig:'Fertig'};
+const STS={laeuft:'Läuft',geplant:'Geplant',pause:'Pause',fertig:'Fertig'};
+const ORDER=['laeuft','geplant','pause','fertig'];
+const PFC={'netflix':'#e50914','prime video':'#00a8e1','amazon prime':'#00a8e1','disney+':'#1f4fd1','crunchyroll':'#f47521','apple tv+':'#6e6e76','wow':'#14a85a','paramount+':'#0064ff','joyn':'#d4006b','rtl+':'#e8251a','ard mediathek':'#003480','zdf':'#fa7d19','youtube':'#cc0000','adn':'#0096d6','hbo max':'#7b2ff7','toggo':'#e2a100','mubi':'#3c5bd6'};
+const PF_DEFAULT=['Netflix','Prime Video','Disney+','Crunchyroll','HBO Max','Apple TV+','WOW','Paramount+','Joyn','RTL+','ARD Mediathek','ZDF','YouTube'];
+const hash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const pfColor=p=>{const k=(p||'').trim().toLowerCase();return PFC[k]||(k?`hsl(${hash(k)%360} 55% 45%)`:'#5d5a68')};
+const items=new Map();
+const F={q:'',type:'Alle',pf:''};
+const open={fertig:false};
+let tab='list';try{if(localStorage.getItem('watchlist-tab')==='soon')tab='soon'}catch{}
+let save,remove,loaded=false,editing=null,editSt='geplant',tt,lastPick=null;
+
+const isOpen=it=>it.st!=='fertig';
+const pfList=it=>[...new Set((it.pf||'').split(',').map(p=>p.trim().replace(/^Crunchyroll Amazon Channel$/i,'Crunchyroll')).filter(Boolean))];
+const pfKeys=it=>{const l=pfList(it);return l.length?l:['Ohne Plattform']};
+const pfName=it=>pfKeys(it).join(', ');
+const pfShort=it=>{const l=pfKeys(it);return l[0]+(l.length>1?` +${l.length-1}`:'')};
+
+// tile without a picture: one flat colour, taken from the platform
+const art=it=>`color-mix(in oklab,${pfColor(pfList(it)[0])} 62%,#0e0e13)`;
+const badge=v=>+v>0?`<span class="imdb">IMDb ${esc((+v).toFixed(1).replace('.',','))}</span>`:'';
+const pic=u=>/^https:\/\//.test(u||'')?`<img class="im" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+// broken picture: fall back to the coloured tile
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.classList.contains('im'))return;
+  if(i.closest('#sug,#pv,.up')){i.style.visibility='hidden';return}
+  i.closest('.pic')?.classList.remove('pic');i.remove()},true);
+const IC={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
+const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+// the one step that usually comes next, reachable without opening the title
+const nextSt=it=>it.st==='fertig'?null:it.st==='laeuft'||it.type==='Film'?['fertig','ok','Fertig geschaut']:['laeuft','play',it.st==='pause'?'Weiterschauen':'Anfangen'];
+const soonDate=n=>n?.d&&exact(n.d)&&dEnd(n.d)>=Date.now()&&dEnd(n.d)-Date.now()<14*DAY?`<span class="nx">${esc(dShort(n.d))}</span>`:'';
+function poster(it){
+  const p=pfName(it),n=nextSt(it),r=Math.min(5,Math.max(0,it.rate|0));
+  return `<div class="tile${it.st==='fertig'?' done':''}"><button type="button" class="poster${it.img?' pic':''}" data-id="${esc(it.id)}" aria-label="${esc(it.title)} – ${esc(it.type||'')}, ${esc(p)}, ${esc(ST[it.st]||'')}${it.imdb?', IMDb '+esc(it.imdb):''}${r?`, ${r} von 5 Sternen`:''}">
+    <span class="box"><span class="art" style="background:${art(it)}"></span>${pic(it.img)}<span class="bt" lang="de">${esc(it.title)}</span>${soonDate(it.nx)}</span>
+    <span class="tt">${esc(it.title)}</span>
+    <span class="ft"><i style="background:${pfColor(pfList(it)[0])}"></i><span>${esc(pfShort(it))}</span>${r?`<u>${r} ★</u>`:+it.imdb>0?`<u>${esc((+it.imdb).toFixed(1).replace('.',','))}</u>`:''}</span>
+  </button>${n?`<button type="button" class="qk" data-act="next" data-id="${esc(it.id)}" aria-label="${esc(it.title)}: ${n[2]}" title="${n[2]}"><span>${icon(n[1])}</span></button>`:''}</div>`;
+}
+
+function visible(){
+  const q=norm(F.q);
+  return [...items.values()].filter(it=>(F.type==='Alle'||it.type===F.type)&&(!F.pf||pfKeys(it).includes(F.pf))&&(!q||norm(it.title).includes(q)||norm(it.note).includes(q)))
+    .sort((a,b)=>(b.upd||0)-(a.upd||0));
+}
+
+// background updates redraw often: leave equal parts alone, keep the row position and the focus
+const drawn={};
+function put$(id,h){
+  if(drawn[id]===h)return;drawn[id]=h;const el=$(id),x=el.querySelector('.shelf')?.scrollLeft,f=el.contains(document.activeElement)?document.activeElement:null;
+  const key=f&&['id','act','t','p'].filter(k=>f.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
+  el.innerHTML=h;const s=el.querySelector('.shelf');if(s&&x)s.scrollLeft=x;
+  if(key)el.querySelector('button'+key)?.focus({preventScroll:true});
+}
+function render(){
+  const all=[...items.values()],op=all.filter(isOpen);
+  const n=t=>op.filter(i=>i.type===t).length;
+  $('stats').textContent=!loaded?'lädt …':all.length?`${op.length} offen · ${all.length-op.length} geschaut`:'';
+  const TL={Alle:'Alle',Serie:'Serien',Anime:'Animes',Film:'Filme'};
+  put$('types',Object.keys(TL).map(t=>`<button type="button" class="chip" data-t="${t}" aria-pressed="${F.type===t}">${TL[t]}${n(t)?` <em>${n(t)}</em>`:''}</button>`).join(''));
+  const cnt={};op.forEach(i=>pfKeys(i).forEach(p=>{cnt[p]=(cnt[p]||0)+1}));
+  const pfs=[...new Set(all.flatMap(pfKeys))].sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));
+  put$('pfs',`<button type="button" class="chip" data-p="" aria-pressed="${!F.pf}">Alle Plattformen</button>`+pfs.map(p=>`<button type="button" class="chip" data-p="${esc(p)}" aria-pressed="${F.pf===p}"><i style="background:${pfColor(p==='Ohne Plattform'?'':p)}"></i>${esc(p)} <em>${cnt[p]||0}</em></button>`).join(''));
+  $('flt').classList.toggle('on',!!F.pf);$('flt').setAttribute('aria-label',F.pf?`Plattform: ${F.pf}`:'Nach Plattform filtern');
+  document.querySelectorAll('#bar [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('tabs').querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.querySelector('em').textContent=loaded?(b.dataset.tab==='soon'?all.filter(coming).length:all.length)||'':''});
+  $('main').setAttribute('aria-labelledby','tab-'+tab);
+  if(!loaded)return;
+  if(!all.length){put$('main',`<div class="blank"><h2>Noch leer</h2><p>Trag alles ein, was du schauen willst – egal ob Netflix, Crunchyroll oder Prime.</p><button class="hot" data-act="new">+ Ersten Titel hinzufügen</button></div>`);return}
+  const v=visible(),pill=F.pf?`<div class="on1"><button type="button" class="chip" data-act="nopf" aria-label="Filter ${esc(F.pf)} entfernen"><i style="background:${pfColor(F.pf==='Ohne Plattform'?'':F.pf)}"></i>${esc(F.pf)} ✕</button></div>`:'';
+  if(!v.length){put$('main',`<div class="blank"><h2>Nichts gefunden</h2><p>Für diese Filter gibt es keine Titel.</p>${F.q.trim()?`<button class="hot" data-act="addq">+ „${esc(F.q.trim())}“ hinzufügen</button> `:''}<button data-act="reset">Filter zurücksetzen</button></div>`);return}
+  if(tab==='soon'){put$('main',pill+soonView(v));return}
+  put$('main',pill+ORDER.map(s=>{
+    const g=v.filter(i=>i.st===s);if(!g.length)return'';
+    const shelf=s==='laeuft',closed=s==='fertig'&&!open.fertig;
+    return `<section class="sec"><div class="sh"><h2>${ST[s]}</h2><span class="cnt">${g.length}</span>${s==='fertig'?`<button type="button" class="tog" data-act="tog">${closed?'Anzeigen':'Ausblenden'}</button>`:''}</div>${closed?'':`<div class="${shelf?'shelf':'grid'}">${g.map(poster).join('')}</div>`}</section>`;
+  }).join(''));
+}
+
+function put(it){it.upd=Date.now();items.set(it.id,it);render();Promise.resolve(save(it)).catch(()=>flash('Speichern fehlgeschlagen'))}
+// put a title back exactly as it was
+function restore(it){items.set(it.id,it);render();Promise.resolve(save(it)).catch(()=>flash('Speichern fehlgeschlagen'))}
+function moveOn(it,st,from){
+  const old={...it},r=from?.getBoundingClientRect();put({...it,st});navigator.vibrate?.(12);if(r)burst(r);
+  flash(st==='fertig'?`„${it.title}“ geschaut. Wie war’s?`:`„${it.title}“ läuft jetzt`,()=>restore({...items.get(it.id),st:old.st,rate:old.rate,upd:old.upd}),st==='fertig'?it.id:null);
+}
+function burst(r){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const C=['#ff4d5e','#f5c518','#ffffff','#00a8e1','#f47521'];
+  for(let i=0;i<18;i++){const d=document.createElement('span'),a=i/18*Math.PI*2+Math.random()*.4,l=45+Math.random()*60;d.className='dot';
+    d.style.cssText=`left:${r.left+r.width/2-5}px;top:${r.top+r.height/2-5}px;background:${C[i%5]}`;document.body.append(d);
+    d.animate([{transform:'scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*l}px,${Math.sin(a)*l}px) rotate(200deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*l*1.15}px,${Math.sin(a)*l+50}px) rotate(320deg) scale(.5)`,opacity:0}],{duration:750,easing:'cubic-bezier(.15,.8,.4,1)'}).onfinish=()=>d.remove()}
+}
+function setSt(s){editSt=s;document.querySelectorAll('#stseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))}
+$('stseg').innerHTML=ORDER.map(s=>`<button type="button" data-s="${s}" aria-pressed="false">${ST[s]}</button>`).join('');
+const TY=['Serie','Anime','Film'];
+$('tseg').innerHTML=TY.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join('');
+function setType(t){$('f_type').value=t;$('tseg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+$('tseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)});
+$('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} ${n>1?'Sterne':'Stern'}">★</button>`).join('');
+function setRate(n){$('f_rate').value=n;$('stars').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-pressed',+b.dataset.n===n)})}
+$('stars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.n===+$('f_rate').value?0:+b.dataset.n)});
+function step(n){$('frm').dataset.step=n;$('fh').textContent=n===1?'Was schaust du?':editing?'Bearbeiten':'Auf die Liste';if(n===1)$('f_q').focus()}
+$('stseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSt(b.dataset.s)});
+
+function openDlg(it){
+  editing=it||null;
+  $('f_title').value=it?.title||'';setType(it?.type||(F.type!=='Alle'?F.type:'Serie'));$('f_q').value='';
+  $('f_pf').value='';P={on:new Set(it?pfList(it):F.pf&&F.pf!=='Ohne Plattform'?[F.pf]:[]),found:[],touched:false,done:false,run:P.run+1};drawPf();setSt(it?.st||'geplant');
+  setRate(it?.rate||0);$('f_note').value=it?.note||'';
+  closeSug();$('pfh').textContent='';sel=it?.img?{img:it.img,ref:it.ref,year:it.year,title:it.title,tt:it.tt,imdb:it.imdb,rts:it.rts}:null;noPic=false;showSel();
+  if(it?.ref)findPf({title:it.title,names:[it.title],year:it.year,tt:it.tt},!it.pf&&!it.pft);
+  $('del').hidden=!it;$('dlg').showModal();step(it?2:1);$('s2').scrollTop=0;
+  if(it){loadNx(it,it.id);$('ok').focus({focusVisible:false})}else{N.run++;N.nx=null;drawNx({},null,false)}
+}
+$('frm').addEventListener('submit',e=>{
+  e.preventDefault();const title=$('f_title').value.trim();if(!title)return;
+  if(editing)editing=items.get(editing.id)||editing;const old=editing||{},same=norm(old.title)===norm(title);
+  put({...(editing||{id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),added:Date.now()}),title,type:$('f_type').value,pf:(addPf(),[...P.on].join(', ')),pft:P.on.size||P.done||P.touched?1:0,st:editSt,rate:+$('f_rate').value,note:$('f_note').value.trim(),img:sel?.img||'',ref:sel?.ref||'',year:sel?.year||'',tt:sel?.tt||'',imdb:sel?.imdb||'',rts:sel?.rts||0,nx:sel?.ref&&(N.nx||(sel.ref===old.ref&&old.nx))||null,nf:sel?0:noPic?1:same?(old.nf||0):0});
+  closeSug();backfill();
+  $('dlg').close();
+});
+$('dlg').addEventListener('close',()=>{closeSug();closePfl();N.run++});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&$('frm').dataset.step==='1')$('dlg').close()});
+document.querySelector('.dh').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||e.target.closest('button')||innerWidth>699)return;
+  const h=e.currentTarget,d=$('dlg'),y=e.clientY;let m=0;h.setPointerCapture(e.pointerId);
+  const mv=e=>{m=Math.max(0,e.clientY-y);d.style.transform=`translateY(${m}px)`},up=e=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);d.style.transform='';if(e.type==='pointerup'&&m>110)d.close()};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+});
+$('cancel').addEventListener('click',()=>$('dlg').close());
+$('del').addEventListener('click',()=>{if(!editing)return;const old=items.get(editing.id)||editing;items.delete(editing.id);render();Promise.resolve(remove(editing.id)).catch(()=>{});$('dlg').close();flash(`„${old.title}“ gelöscht`,()=>restore(old))});
+let undoFn=null,rateId=null,lastTap=0; // a double tap must not hit the title that moves up
+const hideToast=()=>{clearTimeout(tt);$('toast').classList.remove('show')};
+$('undo').addEventListener('click',()=>{const f=undoFn;undoFn=null;hideToast();f?.()});
+function flash(m,undo,rate){
+  $('tmsg').textContent=m;undoFn=undo||null;$('undo').hidden=!undo;rateId=rate||null;$('tst').hidden=!rate;
+  if(rate)drawTst(items.get(rate)?.rate||0);
+  hideToast();void $('toast').offsetWidth;$('toast').classList.add('show');tt=setTimeout(hideToast,rate?9000:6000);
+}
+$('tst').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} ${n>1?'Sterne':'Stern'}">★</button>`).join('');
+const drawTst=r=>$('tst').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=r));
+$('tst').addEventListener('click',e=>{const b=e.target.closest('button'),it=items.get(rateId);if(!b||!it)return;drawTst(+b.dataset.n);navigator.vibrate?.(8);restore({...it,rate:+b.dataset.n});clearTimeout(tt);tt=setTimeout(hideToast,900)});
+
+// ---- where it streams in Germany (JustWatch)
+let P={on:new Set(),found:[],touched:false,done:false,run:0};
+const PFN={'netflix standard with ads':'Netflix','amazon prime video':'Prime Video','amazon prime video with ads':'Prime Video','amazon prime video free with ads':'Prime Video','disney plus':'Disney+','apple tv plus':'Apple TV+','apple tv':'Apple TV+','paramount plus':'Paramount+','paramount+ with ads':'Paramount+','joyn plus':'Joyn','rtl plus':'RTL+','anime digital network':'ADN','wow':'WOW','max':'HBO Max'};
+const JWQ='query S($q:String!){popularTitles(country:DE,first:8,filter:{searchQuery:$q}){edges{node{objectType content(country:DE,language:"de"){title originalTitle originalReleaseYear externalIds{imdbId}} offers(country:DE,platform:WEB){monetizationType package{clearName}}}}}}';
+function services(offers){
+  const st=offers.filter(o=>/^(FLATRATE|FREE|ADS)$/.test(o.monetizationType)).map(o=>o.package.clearName.trim().replace(/,/g,' ').replace(/^Crunchyroll (Amazon|Apple TV) Channel$/i,'Crunchyroll'));
+  // add-on channels cost extra: only name them when there is no normal service
+  const main=st.filter(n=>!/ (Amazon|Apple TV) Channel$/i.test(n));
+  const l=[...new Set((main.length?main:st).map(n=>PFN[n.toLowerCase()]||n))];
+  const rank=n=>{const i=PF_DEFAULT.indexOf(n);return i<0?99:i};
+  return l.sort((a,b)=>rank(a)-rank(b));
+}
+// null = title unknown there; throws when the service is unreachable
+async function streams(x){
+  const names=[...new Set([x.title,...(x.names||[])])].slice(0,3),all=new Set(names.concat(x.names||[]).map(norm));
+  for(const q of names){
+    const d=await getJSON('https://apis.justwatch.com/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:JWQ,variables:{q}})});
+    if(!d.data?.popularTitles)throw Error('justwatch');
+    const ns=d.data.popularTitles.edges.map(e=>e.node);
+    const film=x.type?isFilm(x):null;
+    const n=(x.tt&&ns.find(n=>n.content.externalIds?.imdbId===x.tt))||ns.find(n=>x.year&&Math.abs(n.content.originalReleaseYear-x.year)<=1&&(film===null||(n.objectType==='MOVIE')===film)&&[n.content.title,n.content.originalTitle].some(t=>t&&all.has(norm(t))));
+    if(n)return {list:services(n.offers||[]),buy:(n.offers||[]).some(o=>/BUY|RENT/.test(o.monetizationType))};
+  }
+  return x.cr?{list:['Crunchyroll'],buy:false}:null;
+}
+const TOUCH=matchMedia('(pointer:coarse)').matches;$('frm').classList.toggle('tch',TOUCH);if(TOUCH)$('f_pf').placeholder='Andere Plattform …';
+function drawPf(){
+  $('frm').classList.toggle('more',!!P.more);
+  $('pfseg').innerHTML=(TOUCH&&P.more?allPf().sort((a,b)=>P.on.has(b)-P.on.has(a)):[...new Set([...P.found,...P.on])]).map(p=>`<button type="button" class="chip" data-p="${esc(p)}" aria-pressed="${P.on.has(p)}"><i style="background:${pfColor(p)}"></i>${esc(p)}</button>`).join('')+(TOUCH&&!P.more?'<button type="button" class="chip" data-more="1">+ Plattform</button>':'');
+}
+const allPf=()=>[...new Set([...PF_DEFAULT,'ADN',...[...items.values()].flatMap(pfList),...P.found,...P.on])];
+const pfHits=()=>{const q=norm($('f_pf').value);return allPf().filter(p=>!q||norm(p).includes(q))};
+// typed text: known name if it is clear which one is meant, otherwise as written
+function addPf(){
+  const v=$('f_pf').value.split(',').map(p=>p.trim()).filter(Boolean);$('f_pf').value='';closePfl();if(!v.length)return;
+  v.forEach(p=>{const k=allPf(),h=k.filter(d=>norm(d).startsWith(norm(p)));P.on.add(k.find(d=>d.toLowerCase()===p.toLowerCase())||(h.length===1&&p.length>1?h[0]:p))});P.touched=true;drawPf();
+}
+let pfA=-1;
+const pflOpen=()=>$('pfl').matches(':popover-open');
+function closePfl(){if(pflOpen())$('pfl').hidePopover();pfA=-1;$('cb').classList.remove('open');$('f_pf').setAttribute('aria-expanded','false');$('f_pf').removeAttribute('aria-activedescendant')}
+function drawPfl(){
+  const l=pfHits(),t=$('f_pf').value.trim(),own=t&&!l.some(p=>norm(p)===norm(t));
+  pfA=Math.min(pfA,l.length+(own?1:0)-1);
+  $('pfl').innerHTML=l.map((p,i)=>`<div class="i${i===pfA?' act':''}" id="pfo${i}" role="option" aria-selected="${P.on.has(p)}" data-p="${esc(p)}"><i style="background:${pfColor(p)}"></i>${esc(p)}${P.on.has(p)?'<u>✓</u>':''}</div>`).join('')+(own?`<div class="i${l.length===pfA?' act':''}" id="pfo${l.length}" role="option" aria-selected="false" data-own="1">+ „${esc(t)}“ eintragen</div>`:'');
+  if(pfA>=0){$('pfo'+pfA).scrollIntoView({block:'nearest'});$('f_pf').setAttribute('aria-activedescendant','pfo'+pfA)}
+}
+function openPfl(){
+  if(TOUCH)return;
+  drawPfl();const l=$('pfl');if(!pflOpen())l.showPopover();
+  const c=$('cb').getBoundingClientRect(),below=innerHeight-c.bottom-14,up=below<200&&c.top>below;
+  l.style.width=c.width+'px';l.style.left=c.left+'px';l.style.maxHeight=Math.min(280,(up?c.top:below+8)-14)+'px';
+  l.style.top=up?'auto':c.bottom+6+'px';l.style.bottom=up?innerHeight-c.top+6+'px':'auto';
+  $('cb').classList.add('open');$('f_pf').setAttribute('aria-expanded','true');
+}
+function pickPf(o){
+  if(o.dataset.own){const t=$('f_pf').value.trim().replace(/,/g,' ');P.on.add(t)}
+  else{const p=o.dataset.p;P.on.has(p)?P.on.delete(p):P.on.add(p)}
+  P.touched=true;$('f_pf').value='';pfA=-1;drawPf();openPfl();
+}
+$('pfl').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});
+$('pfl').addEventListener('click',e=>{const o=e.target.closest('.i');if(o){pickPf(o);$('f_pf').focus()}});
+$('pfb').addEventListener('pointerdown',e=>e.preventDefault());
+$('pfb').addEventListener('click',()=>{if(pflOpen())closePfl();else{$('f_pf').focus();openPfl()}});
+$('f_pf').addEventListener('click',()=>{if(!pflOpen())openPfl()});
+$('f_pf').addEventListener('input',()=>{pfA=$('f_pf').value.trim()?0:-1;openPfl()});
+document.addEventListener('pointerdown',e=>{if(pflOpen()&&!e.target.closest('#cb,#pfl')){if($('f_pf').value.trim())addPf();closePfl()}});
+$('s2').addEventListener('scroll',()=>{if(pflOpen())closePfl()});
+addEventListener('resize',closePfl);
+$('f_pf').addEventListener('blur',()=>{if(TOUCH&&$('f_pf').value.trim())addPf()});
+async function findPf(x,auto){
+  const run=++P.run;P.found=[];P.done=false;drawPf();$('pfh').textContent='Suche, wo es läuft …';
+  let f,m;try{f=await streams(x)}catch{if(P.run===run)$('pfh').textContent='Automatisch gerade nicht zu finden, wähl es selbst aus.';return}
+  if(P.run!==run||!$('dlg').open)return;
+  P.done=true;P.found=f?.list||[];
+  if(auto&&!P.touched&&P.found.length)P.on=new Set(P.found);
+  const off=P.found.some(p=>!P.on.has(p));
+  $('pfh').textContent=P.found.length?(off?'Läuft gerade in Deutschland – antippen zum Auswählen':'Läuft gerade in Deutschland'):f?(f.buy?'In Deutschland gerade nur zum Leihen oder Kaufen':'Läuft in Deutschland gerade bei keinem Streaming-Dienst'):'Kein Streaming-Dienst gefunden – trag ihn selbst ein';
+  drawPf();
+}
+$('pfseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){P.more=true;return drawPf()}const p=b.dataset.p;P.touched=true;P.on.has(p)?P.on.delete(p):P.on.add(p);if(!P.found.includes(p))P.found.push(p);b.setAttribute('aria-pressed',P.on.has(p))});
+$('f_pf').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!pflOpen())openPfl();const n=$('pfl').children.length;if(n){pfA=pfA<0?(e.key==='ArrowDown'?0:n-1):(pfA+(e.key==='ArrowDown'?1:-1)+n)%n;drawPfl()}}
+  else if(e.key==='Enter'&&(pflOpen()||$('f_pf').value.trim())){e.preventDefault();const o=$('pfl').children[pfA];if(o&&pflOpen())pickPf(o);else addPf()}
+  else if(e.key==='Escape'&&pflOpen()){e.preventDefault();closePfl()}
+  else if(e.key==='Tab'){if($('f_pf').value.trim())addPf();closePfl()}
+});
+
+// ---- title search: IMDb titles (Cinemeta), anime (AniList), German names (Wikidata)
+let sel=null,noPic=false,sug=[],act=-1,sugT,ctl=null;
+async function getJSON(url,opt={},sig){
+  const c=new AbortController(),stop=()=>c.abort(),t=setTimeout(stop,8000);
+  sig?.addEventListener('abort',stop);
+  try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}
+  finally{clearTimeout(t);sig?.removeEventListener('abort',stop)}
+}
+async function cinemeta(kind,q,sig){
+  const d=await getJSON(`https://v3-cinemeta.strem.io/catalog/${kind}/top/search=${encodeURIComponent(q)}.json`,{},sig);
+  return (d.metas||[]).filter(m=>/^tt\d+$/.test(m.id)).slice(0,12).map((m,i)=>({i,title:m.name,names:[m.name],year:(String(m.releaseInfo||'').match(/\d{4}/)||[''])[0],type:kind==='movie'?'Film':'Serie',img:m.poster||'',ref:m.id,tt:m.id}));
+}
+const alSeen=new Map();
+async function anilist(q,sig){
+  const k=norm(q);if(alSeen.has(k))return alSeen.get(k).map(x=>({...x}));
+  const query='query($q:String){Page(perPage:12){media(search:$q,type:ANIME,isAdult:false,sort:SEARCH_MATCH){id title{romaji english} synonyms popularity format startDate{year} coverImage{large} externalLinks{site type}}}}';
+  const d=await getJSON('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables:{q}})},sig);
+  const out=(d.data?.Page?.media||[]).map((m,i)=>({i,title:m.title.english||m.title.romaji,names:[m.title.english,m.title.romaji,...(m.synonyms||[])].filter(Boolean),year:String(m.startDate?.year||''),type:'Anime',sub:m.format==='MOVIE'?'Anime-Film':'Anime',img:m.coverImage?.large||'',pop:m.popularity||0,cr:(m.externalLinks||[]).some(l=>l.site==='Crunchyroll'&&l.type==='STREAMING'),ref:'al'+m.id}));
+  alSeen.set(k,out);return out.map(x=>({...x}));
+}
+function score(x,q){
+  // alternative names of anime count less, well-known anime count more
+  const rate=l=>{const n=l.map(norm);return n.some(t=>t===q)?6:n.some(t=>t.startsWith(q))?4:n.some(t=>t.includes(q))?1.5:0};
+  x.hit=x.type==='Anime'?Math.max(rate(x.names.slice(0,2)),rate(x.names)/2):rate(x.names);
+  if(x.hit&&x.pop)x.hit+=Math.max(0,Math.log10(x.pop)-4)*2-(x.sub==='Anime-Film'?2:0);
+  return x.i-x.hit;
+}
+async function searchTitles(raw,sig){
+  const q=norm(raw);
+  const rs=await Promise.allSettled([cinemeta('series',raw,sig),cinemeta('movie',raw,sig),anilist(raw,sig)]);
+  if(sig?.aborted)throw Error('aborted');
+  if(rs.every(r=>r.status==='rejected'))throw Error('offline');
+  const [se,mo,an]=rs.map(r=>r.value||[]);
+  // the same anime comes from both sources: keep the anime entry only
+  const dup=x=>an.some(a=>(!a.year||!x.year||Math.abs(a.year-x.year)<=1)&&a.names.some(n=>norm(n)===norm(x.title)));
+  // anime entries borrow the IMDb id of the same title; the year must fit, so remakes don't mix
+  for(const [pool,film] of [[se,false],[mo,true]])for(const x of pool){
+    const a=an.find(a=>!a.tt&&(a.sub==='Anime-Film')===film&&a.year&&x.year&&Math.abs(a.year-x.year)<=1&&a.names.some(n=>norm(n)===norm(x.title)));
+    if(a)a.tt=x.tt;
+  }
+  const list=[...an,...se.filter(x=>!dup(x)),...mo.filter(x=>!dup(x))];
+  // German names decide the order too, but never hold the list up for long
+  const late=german(list).catch(()=>{});
+  await Promise.race([late,new Promise(r=>setTimeout(r,1500))]);
+  if(sig?.aborted)throw Error('aborted');
+  list.forEach(x=>x.sc=score(x,q));
+  return {list:list.filter(x=>x.hit||x.i<3).sort((a,b)=>a.sc-b.sc).slice(0,14),late,partial:rs.some(r=>r.status==='rejected')};
+}
+// IMDb rating by id: '' = has none, throws only when the network is down
+const rated=new Map();
+async function rating(tt,film,sig){
+  if(rated.has(tt))return rated.get(tt);
+  for(const kind of film?['movie','series']:['series','movie']){
+    let d;try{d=await getJSON(`https://v3-cinemeta.strem.io/meta/${kind}/${tt}.json`,{},sig)}catch(e){if(/^4\d\d$/.test(e.message))continue;throw e}
+    if(d.meta?.id===tt){const v=+d.meta.imdbRating>0?String(d.meta.imdbRating):'';rated.set(tt,v);return v}
+  }
+  rated.set(tt,'');return '';
+}
+const isFilm=x=>x.type==='Film'||x.sub==='Anime-Film';
+async function rateList(list,c){
+  const todo=list.filter(x=>x.tt);
+  await Promise.all([0,1,2,3].map(async()=>{for(let x;x=todo.shift();){
+    if(c.signal.aborted)return;
+    try{x.imdb=await rating(x.tt,isFilm(x),c.signal);x.rts=Date.now()}catch{continue}
+    if(ctl===c&&sug===list){const e=$('sg'+list.indexOf(x))?.querySelector('.rt');if(e)e.innerHTML=badge(x.imdb)}
+  }}));
+}
+async function german(list,sig){
+  const ids=list.map(x=>x.ref).filter(r=>/^tt\d+$/.test(r));if(!ids.length)return;
+  const sq=`SELECT ?i ?l WHERE{VALUES ?i{${ids.map(i=>`"${i}"`).join(' ')}} ?x wdt:P345 ?i; rdfs:label ?l. FILTER(lang(?l)="de")}`;
+  const d=await getJSON('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sq),{},sig);
+  for(const b of d.results.bindings){const x=list.find(y=>y.ref===b.i.value);if(x&&!x.de){x.de=1;x.title=b.l.value;x.names.push(b.l.value)}}
+}
+function closeSug(){clearTimeout(sugT);ctl?.abort();ctl=null;sugMsg('Tipp einen Namen ein, dann erscheinen hier die Poster.');const f=$('f_q');f.setAttribute('aria-expanded','false');f.removeAttribute('aria-activedescendant')}
+function sugMsg(m){sug=[];act=-1;$('sug').innerHTML=`<p class="msg">${esc(m)}</p>`}
+function drawSug(){
+  $('sug').innerHTML=sug.map((x,i)=>`<div class="o" role="option" id="sg${i}" data-i="${i}" aria-selected="${i===act}"><div class="pp">${pic(x.img)}</div><span class="rt">${badge(x.imdb)}</span><b>${esc(x.title)}</b><small>${esc([x.sub||x.type,x.year].filter(Boolean).join(' · '))}</small></div>`).join('');
+  $('f_q').setAttribute('aria-expanded','true');
+}
+function mark(i){
+  act=i;$('sug').querySelectorAll('.o').forEach((o,k)=>{o.setAttribute('aria-selected',k===i);if(k===i)o.scrollIntoView({block:'nearest'})});
+  $('f_q').setAttribute('aria-activedescendant','sg'+i);
+}
+async function suggest(){
+  const raw=$('f_q').value.trim();ctl?.abort();
+  if(raw.length<2)return closeSug();
+  const c=ctl=new AbortController();
+  if(!sug.length)$('sug').innerHTML='<div class="sk"><div class="pp"></div></div>'.repeat(5);
+  try{
+    const {list,late}=await searchTitles(raw,c.signal);if(ctl!==c)return;
+    if(!list.length)return sugMsg('Nichts gefunden. Du kannst den Titel trotzdem unten eintragen.');
+    sug=list;act=-1;drawSug();$('sug').scrollTop=0;rateList(list,c);
+    await late;
+    // only swap the names, so nothing moves under the finger
+    if(ctl===c&&sug===list)list.forEach((x,i)=>{const b=$('sg'+i)?.querySelector('b');if(b)b.textContent=x.title});
+    else if(sel&&list.includes(sel)&&$('f_title').value===sel.was){$('f_title').value=sel.title}
+  }catch{if(ctl===c)sugMsg('Titelsuche gerade nicht erreichbar. Du kannst den Titel trotzdem unten eintragen.')}
+}
+function showSel(){
+  const t=$('f_title').value;
+  $('pv').innerHTML=`<div class="pp" style="background:${art({title:t,pf:[...P.on][0]})}">${pic(sel?.img)}</div><div class="pvb"><button type="button" data-a="find">${sel?'Titel wechseln':'Poster suchen'}</button>${sel?'<button type="button" class="lnk" data-a="rm">Poster entfernen</button>':''}</div>`;
+  $('meta').innerHTML=sel?`${sel.year?`<span>${esc(sel.year)}</span>`:''}${badge(sel.imdb)}`:'';
+}
+function choose(x){
+  closeSug();sel=x;x.was=x.title;noPic=false;$('f_title').value=x.title;setType(x.type);showSel();step(2);$('s2').scrollTop=0;$('ok').focus({focusVisible:false});loadNx(x,null);
+  if(x.tt&&!x.rts)rating(x.tt,isFilm(x)).then(v=>{x.imdb=v;x.rts=Date.now();if(sel===x)showSel()}).catch(()=>{});
+  if(!editing&&!P.touched)P.on=new Set();
+  findPf(x,!editing||!editing.pf);
+}
+$('pv').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;
+  if(a==='rm'){sel=null;noPic=true;N.run++;N.nx=null;drawNx({},null,false);showSel()}
+  if(a==='find'){step(1);$('f_q').value=$('f_title').value;suggest()}});
+$('manual').addEventListener('click',()=>{const t=$('f_q').value.trim();closeSug();sel=null;N.run++;N.nx=null;drawNx({},null,false);if(t)$('f_title').value=t;P.run++;P.found=[];$('pfh').textContent='';if(!editing&&!P.touched)P.on=new Set(F.pf&&F.pf!=='Ohne Plattform'?[F.pf]:[]);drawPf();showSel();step(2);$('f_title').focus()});
+$('f_q').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(suggest,400)});
+$('f_q').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();if(TOUCH&&act<0){$('f_q').blur();clearTimeout(sugT);if(!sug.length)suggest();return}if(sug.length)choose(sug[Math.max(0,act)]);return}
+  if(!sug.length)return;
+  const cols=getComputedStyle($('sug')).gridTemplateColumns.split(' ').length;
+  const d={ArrowDown:act<0?1:cols,ArrowUp:act<0?0:-cols,ArrowRight:act<0?0:1,ArrowLeft:act<0?0:-1}[e.key];
+  if(d){e.preventDefault();mark(Math.min(sug.length-1,Math.max(0,act+d)))}
+});
+$('sug').addEventListener('click',e=>{const o=e.target.closest('.o');if(o)choose(sug[+o.dataset.i])});
+
+// ---- what comes next: air dates (AniList, TVmaze, Cinemeta) and headlines (Google News)
+const DAY=864e5,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ymd=d=>d?.year?[d.year,d.month,d.month&&d.day].filter(Boolean).map(n=>String(n).padStart(2,'0')).join('-'):'';
+// a date is a time stamp, a day, a month or only a year
+function dEnd(d){
+  if(!d)return 0;if(d.includes('T'))return Date.parse(d)+3*36e5;
+  const [y,m,t]=d.split('-').map(Number);return +new Date(y,(m||12)-1,t||new Date(y,m||12,0).getDate(),23,59);
+}
+const exact=d=>(d||'').length>=10;
+function dText(d){
+  if(d.length===4)return d;
+  const [y,m,t]=d.split('-').map(Number),x=d.includes('T')?new Date(d):new Date(y,m-1,t||1);
+  if(d.length===7)return x.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  const n=new Date(),diff=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/DAY);
+  const s=diff===0?'Heute':diff===1?'Morgen':diff>1&&diff<7?x.toLocaleDateString('de-DE',{weekday:'long'}):x.toLocaleDateString('de-DE',{day:'numeric',month:'long',...(x.getFullYear()!==n.getFullYear()?{year:'numeric'}:{})});
+  return s+(d.includes('T')&&diff<7?x.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}).replace(/^/,', ')+' Uhr':'');
+}
+const dShort=d=>{const t=dText(d).split(',')[0];return /\d/.test(t)?new Date(d.includes('T')?d:d+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):t};
+async function animeNext(id){
+  const F='id format status title{english romaji} startDate{year month day} nextAiringEpisode{airingAt episode}';
+  const f=k=>F+(k?` relations{edges{relationType node{${f(k-1)}}}}`:'');
+  const load=async i=>{const m=(await getJSON('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:`query($i:Int){Media(id:$i){${f(2)}}}`,variables:{i}})})).data?.Media;if(!m)throw Error('anilist');return m};
+  let cur=await load(id),asked=1;const all=[cur],seen=new Set([id]);
+  for(;;){
+    if(!cur.relations){if(asked++>3)break;await wait(700);cur=await load(cur.id)}
+    const sq=cur.relations.edges.filter(e=>e.relationType==='SEQUEL'&&!seen.has(e.node.id)).map(e=>e.node);
+    sq.forEach(n=>{seen.add(n.id);all.push(n)});
+    cur=sq.find(n=>/^(TV|ONA)/.test(n.format))||sq[0];if(!cur)break;
+  }
+  const name=n=>{const s=`${n.title.english||''} ${n.title.romaji||''}`,m=s.match(/Season (\d+)/i)||s.match(/(\d+)(?:st|nd|rd|th) Season/i),t=s.match(/(?:Part|Cour) (\d)/i);return n.id===id?'Start':n.format==='MOVIE'?'Neuer Film':(m?'Staffel '+m[1]:'Neue Staffel')+(t?', Teil '+t[1]:'')};
+  const iso=n=>new Date(n.nextAiringEpisode.airingAt*1000).toISOString();
+  const on=all.find(n=>n.status==='RELEASING'&&n.nextAiringEpisode);
+  if(on)return {what:'Folge '+on.nextAiringEpisode.episode,d:iso(on)};
+  const up=all.filter(n=>n.status==='NOT_YET_RELEASED').map(n=>({what:name(n),d:n.nextAiringEpisode?iso(n):ymd(n.startDate)})).sort((a,b)=>(dEnd(a.d)||9e15)-(dEnd(b.d)||9e15));
+  return up[0]||null;
+}
+async function showNext(tt){
+  let s;try{s=await getJSON('https://api.tvmaze.com/lookup/shows?imdb='+tt)}catch(e){if(e.message==='404')return null;throw e}
+  const e=(await getJSON(`https://api.tvmaze.com/shows/${s.id}?embed[]=nextepisode&embed[]=seasons`))._embedded||{},now=new Date().toLocaleDateString('sv-SE');
+  // long-running anime count their seasons by year: those numbers are no use to anyone
+  const ss=(e.seasons||[]).filter(x=>x.number<1000),last=Math.max(0,...ss.filter(x=>x.premiereDate&&x.premiereDate<=now).map(x=>x.number)),n=e.nextepisode;
+  const o={what:'',d:'',ended:s.status==='Ended',sn:last?last+1:0};
+  if(n?.airdate){
+    o.what=n.season>=1000?'Neue Folge':n.number===1?'Staffel '+n.season:`Staffel ${n.season}, Folge ${n.number}`;o.d=n.airtime&&n.airstamp?new Date(n.airstamp).toISOString():n.airdate;
+  }else{
+    const up=ss.filter(x=>x.number>last&&(!x.premiereDate||x.premiereDate>now))[0];
+    if(up&&last){o.what='Staffel '+up.number;o.d=up.premiereDate||'';o.sn=up.number}
+  }
+  return o;
+}
+async function dates(x){
+  const o={at:Date.now(),what:'',d:'',ended:false,sn:0},tt=x.tt||(/^tt/.test(x.ref||'')?x.ref:'');
+  const an=/^al\d+$/.test(x.ref||'')?await animeNext(+x.ref.slice(2)):null;
+  if(tt&&x.type!=='Film'){
+    const s=await showNext(tt);
+    if(s)Object.assign(o,s);
+  }else if(tt&&+x.year>=new Date().getFullYear()){
+    const m=(await getJSON(`https://v3-cinemeta.strem.io/meta/movie/${tt}.json`).catch(()=>({}))).meta;
+    if(m?.released&&Date.parse(m.released)>Date.now()){o.what='Kommt raus';o.d=m.released.slice(0,10)}
+  }
+  if(an)Object.assign(o,an,{ended:false});
+  if(o.d&&dEnd(o.d)<Date.now()){o.what='';o.d=''}
+  return o;
+}
+const RUM=/ger(ü|ue)cht|angeblich|leak|\bsoll(en)?\b|könnte|insider|spekul|vermut|\bwohl\b|hinweis|munkel|rumou?r|reportedly|\bcould\b|\bmight\b|\blikely\b/i;
+const shortT=t=>{const s=String(t).split(/: | [-–(]/)[0].trim();return s.length>3?s:String(t)};
+const plain=h=>{const e=document.createElement('textarea');e.innerHTML=h;return e.value};
+// German headlines; the converter allows only a few new questions a day, then it rests until midnight UTC
+const NP='watchlist-news-pause';
+const paused=()=>{try{return +localStorage.getItem(NP)>Date.now()}catch{return false}};
+async function googleNews(st,season){
+  if(paused())return null;
+  const rss='https://news.google.com/rss/search?q='+encodeURIComponent(`"${st}" "${season}" when:120d`)+'&hl=de&gl=DE&ceid=DE:de';
+  const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss),{signal:AbortSignal.timeout(9000)}).catch(()=>null);
+  const d=await r?.json().catch(()=>null);
+  if(d?.status!=='ok'){if(/today/i.test(d?.message||''))try{localStorage.setItem(NP,new Date().setUTCHours(24,0,0,0))}catch{}return null}
+  return (d.items||[]).filter(i=>/^https:\/\/news\.google\.com\//.test(i.link)).map(i=>{const t=plain(i.title),k=t.lastIndexOf(' - ');return {t:k>0?t.slice(0,k):t,s:k>0?t.slice(k+3):'',u:i.link,p:String(i.pubDate||'').slice(0,10)}});
+}
+async function siteNews(host,name,q){
+  const l=await getJSON(`https://${host}/wp-json/wp/v2/posts?per_page=10&orderby=relevance&_fields=title,link,date&after=${new Date(Date.now()-120*DAY).toISOString().slice(0,19)}&search=${encodeURIComponent(q)}`);
+  return l.filter(i=>String(i.link).startsWith(`https://${host}/`)).map(i=>({t:plain(i.title.rendered),s:name,u:i.link,p:String(i.date).slice(0,10)})).filter(i=>/staffel|season|fortsetz|sequel|renew|verlänger|release|termin|\bpart\b/i.test(i.t));
+}
+const WHEN={januar:1,january:1,februar:2,february:2,'märz':3,march:3,april:4,mai:5,may:5,juni:6,june:6,juli:7,july:7,august:8,september:9,oktober:10,october:10,november:11,dezember:12,december:12,anfang:3,early:3,'frühjahr':5,'frühling':5,spring:5,mitte:7,mid:7,sommer:9,summer:9,herbst:11,fall:11,autumn:11,ende:12,late:12,winter:12};
+const DE={january:'Januar',february:'Februar',march:'März',may:'Mai',june:'Juni',july:'Juli',october:'Oktober',december:'Dezember',early:'Anfang',spring:'Frühjahr',mid:'Mitte',summer:'Sommer',fall:'Herbst',autumn:'Herbst',late:'Ende'};
+async function headlines(x,nx){
+  const st=shortT(x.title).replace(/"/g,''),has=i=>norm(i.t).includes(norm(st)),season=nx.sn>1?'Staffel '+nx.sn:'neue Staffel';
+  let l=[],full=true,ok=false;
+  const take=async p=>{try{const r=await p;if(r){ok=true;l.push(...r.filter(has))}else full=false}catch{full=false}};
+  if(x.type==='Anime')await take(siteNews('www.anime2you.de','Anime2You',st+' Staffel'));
+  if(!l.length)await take(googleNews(st,season));
+  if(!l.length&&x.type!=='Anime'){const q=st+(nx.sn>1?' season '+nx.sn:' season');await Promise.all([take(siteNews('www.comingsoon.net','Coming Soon, englisch',q)),take(siteNews('www.whats-on-netflix.com','What’s on Netflix, englisch',q))])}
+  if(!ok)throw Error('news');
+  l=l.map(i=>({...i,r:RUM.test(i.t)})).sort((a,b)=>b.r-a.r||b.p.localeCompare(a.p));
+  // a month or season of the year named in a headline is a hint, never a confirmed date
+  let guess=null;const re=new RegExp(`(${Object.keys(WHEN).join('|')})[\\s-]+(20\\d\\d)`,'i');
+  for(const i of l){const m=i.t.match(re);if(!m)continue;const w=m[1].toLowerCase();if(+new Date(+m[2],WHEN[w],0)>Date.now()){guess={x:`${DE[w]||m[1]} ${m[2]}`,s:i.s};break}}
+  if(!guess)for(const i of l){const y=i.t.match(/\b(20\d\d)\b/);if(y&&+y[1]>new Date().getFullYear()&&/staffel|season/i.test(i.t)){guess={x:y[1],s:i.s};break}}
+  return {news:l.slice(0,3),guess,nat:Date.now()-(full?0:2*DAY)};
+}
+const wantsNews=(x,n)=>n&&x.type!=='Film'&&!n.ended&&!exact(n.d);
+const datesOld=n=>!n||Date.now()-n.at>(n.ended?7*DAY:DAY/2)||(n.d&&dEnd(n.d)<Date.now());
+const newsOld=n=>Date.now()-(n?.nat||0)>3*DAY;
+const keepNews=(o,n)=>({...n,news:o?.news||[],guess:o?.guess||null,nat:o?.nat||0});
+// kind: fix = day is known, plan = announced, rum = only talk
+function coming(it){
+  const n=it.nx;if(!n)return null;
+  if(n.d&&dEnd(n.d)>=Date.now())return {k:exact(n.d)?'fix':'plan',tag:exact(n.d)?'Termin steht':'Geplant',w:`${n.what} · ${dText(n.d)}`,o:dEnd(n.d)};
+  if(n.ended)return null;
+  if(n.guess)return {k:'rum',tag:'Nicht bestätigt',w:`${n.what||'Neue Staffel'} · man sagt ${n.guess.x}`,o:8e15};
+  if(n.what)return {k:'plan',tag:'Angekündigt',w:`${n.what} · Termin noch offen`,o:9e15};
+  return null;
+}
+const inDays=d=>{const n=Math.ceil((dEnd(d)-Date.now())/DAY)-1;return n>1?`in ${n} Tagen`:''};
+function upCard(it,c,big){
+  const h=big&&c&&c.k!=='fix'&&it.nx?.news?.[0],n=it.nx;
+  const w=c?c.w+(c.k==='fix'&&inDays(n.d)?` · ${inDays(n.d)}`:''):!it.ref?'Kein Treffer in der Datenbank':!n?'Wird noch geprüft …':it.type==='Film'?(+it.year>new Date().getFullYear()?'Kommt '+it.year:'Schon erschienen'):n.ended?'Serie abgeschlossen':'Noch nichts angekündigt';
+  return `<button type="button" class="up" data-id="${esc(it.id)}"><span class="pp" style="background:${art(it)}">${pic(it.img)}</span><span><b>${esc(it.title)}</b><span class="w">${esc(w)}</span><span class="l">${c?`<span class="tag ${c.k}">${c.tag}</span>`:''}<span>${esc(pfList(it).join(', '))}</span></span>${h?`<span class="h">${h.r?'Gerücht: ':''}${esc(h.t)} (${esc(h.s)})</span>`:''}</span></button>`;
+}
+function soonView(v){
+  const l=v.map(it=>({it,c:coming(it)})).sort((a,b)=>(a.c?.o||0)-(b.c?.o||0));
+  const G=[['Das kommt',x=>x.c,1],['Gerade nichts Neues',x=>!x.c,0]];
+  return G.map(([t,f,big])=>{const g=l.filter(f);return g.length?`<section class="sec"><div class="sh"><h2>${t}</h2><span class="cnt">${g.length}</span></div><div class="ups${big?' lg':''}">${g.map(x=>upCard(x.it,x.c,big)).join('')}</div></section>`:''}).join('');
+}
+let N={run:0,nx:null};
+function drawNx(x,n,busy){
+  const c=coming({nx:n}),b=$('nxbox');
+  if(!n){b.innerHTML=busy?'<p>Schaue nach neuen Folgen …</p>':'';return}
+  const q=encodeURIComponent(`${shortT(x.title)} ${n.sn>1?'Staffel '+n.sn:'neue Staffel'} Start`);
+  b.innerHTML=(c?`<div class="big">${esc(c.w)} <span class="tag ${c.k}">${c.tag}</span></div>${c.k==='rum'?`<p>Laut ${esc(n.guess.s)}. Das ist kein offizieller Termin.</p>`:''}`:x.type==='Film'?'':`<p>${n.ended?'Die Serie ist abgeschlossen.':'Noch keine neue Staffel angekündigt.'}</p>`)
+    +(wantsNews(x,n)?(n.news||[]).map(h=>`<a href="${esc(h.u)}" target="_blank" rel="noopener noreferrer">${esc(h.t)}<small>${h.r?'<span class="tag rum">Gerücht</span> ':''}${esc(h.s)} · ${esc(h.p.split('-').reverse().join('.'))}</small></a>`).join('')+(busy?'<p>Suche Gerüchte …</p>':n.news?.length?'':`<a href="https://news.google.com/search?q=${q}&hl=de&gl=DE&ceid=DE:de" target="_blank" rel="noopener noreferrer">Selbst nach Gerüchten suchen ↗</a>`):'');
+}
+// dialog: show what is known, then bring it up to date
+async function loadNx(x,id){
+  const run=++N.run;let n=N.nx=id?items.get(id)?.nx||null:null;const live=()=>N.run===run&&$('dlg').open;
+  const keep=()=>{if(live())N.nx=n;const c=id&&items.get(id);if(c&&c.ref===x.ref){const nu={...c,nx:n};items.set(id,nu);render();Promise.resolve(save(nu)).catch(()=>{})}};
+  if(!x.ref)return drawNx(x,null,false);
+  drawNx(x,n,datesOld(n));
+  try{if(datesOld(n)){n=keepNews(n,await dates(x));keep()}}catch{if(live())drawNx(x,n,false);return}
+  const more=wantsNews(x,n)&&newsOld(n);if(live())drawNx(x,n,more);
+  if(more){try{n={...n,...await headlines(x,n)};keep()}catch{}if(live())drawNx(x,n,false)}
+}
+// background: dates for the whole list, then headlines, slowly
+const skipD=new Set(),skipN=new Set();
+async function dateNext(){
+  const it=[...items.values()].find(i=>i.ref&&!skipD.has(i.id)&&datesOld(i.nx));if(!it)return false;
+  try{const n=await dates(it),cur=items.get(it.id);if(cur&&cur.ref===it.ref){const nu={...cur,nx:keepNews(cur.nx,n)};items.set(nu.id,nu);render();await save(nu)}}catch{skipD.add(it.id)}
+  await wait(/^al/.test(it.ref)?2100:700);return true;
+}
+let newsing=false,tries=0;
+async function newsLoop(){
+  if(newsing)return;newsing=true;
+  try{for(;;){
+    const it=[...items.values()].find(i=>i.ref&&i.nx&&!skipN.has(i.id)&&wantsNews(i,i.nx)&&newsOld(i.nx));if(!it)break;
+    try{const h=await headlines(it,it.nx),cur=items.get(it.id);if(cur?.nx&&cur.ref===it.ref){const nu={...cur,nx:{...cur.nx,...h}};items.set(nu.id,nu);render();await save(nu)};tries=0}catch{if(++tries>2){skipN.add(it.id);tries=0}else await wait(30000)}
+    await wait(6000);
+  }}finally{newsing=false}
+}
+
+// titles without a picture get one by themselves, but only on an exact name match
+// titles without any platform get theirs; to entered ones only a missing Crunchyroll is added, once
+async function platNext(){
+  const it=[...items.values()].find(i=>i.ref&&!i.pft&&(!i.pf||i.type!=='Film'));if(!it)return false;
+  let f;try{f=await streams({title:it.title,names:[it.title],year:it.year,tt:it.tt||(/^tt/.test(it.ref)?it.ref:'')})}catch{return false}
+  const cur=items.get(it.id);
+  if(cur&&!cur.pft&&cur.ref===it.ref){const got=f?.list||[],nu={...cur,pf:(cur.pf?[...new Set([...pfList(cur),...got.filter(p=>p==='Crunchyroll')])]:got).join(', '),pft:1};items.set(nu.id,nu);render();await save(nu)}
+  await new Promise(r=>setTimeout(r,400));
+  return true;
+}
+// ratings change slowly: fetch once, refresh after 30 days
+async function rateNext(){
+  const it=[...items.values()].find(i=>i.ref&&Date.now()-(i.rts||0)>2592e6);if(!it)return false;
+  let tt=it.tt||(/^tt/.test(it.ref)?it.ref:''),v='',known=true;
+  if(!tt){
+    const {list,partial}=await searchTitles(it.title);tt=list.find(x=>x.ref===it.ref)?.tt||'';
+    if(!tt&&partial)known=false;
+    await new Promise(r=>setTimeout(r,2100));
+  }
+  if(!known)return false;
+  if(tt)v=await rating(tt,it.type==='Film');
+  const cur=items.get(it.id);
+  if(cur&&cur.ref===it.ref){const nu={...cur,tt,imdb:v||cur.imdb||'',rts:Date.now()};items.set(nu.id,nu);render();await save(nu)}
+  return true;
+}
+let filling=false;
+async function backfill(){
+  if(filling||!loaded)return;filling=true;
+  try{
+    for(;;){
+      const it=[...items.values()].find(i=>!i.img&&!i.nf&&i.title);
+      if(!it){if(await platNext()||await rateNext()||await dateNext())continue;break}
+      const {list,late,partial}=await searchTitles(it.title);
+      const fits=x=>x.type===it.type||(it.type==='Anime'&&x.type!=='Anime')||(it.type!=='Anime'&&x.type==='Anime'&&(x.sub==='Anime-Film')===(it.type==='Film'));
+      const find=()=>{const t=norm(it.title),a=it.type==='Anime'&&list.find(x=>x.type==='Anime'&&x.img&&x.pop>20000&&x.names.some(n=>norm(n)===t||norm(shortT(n))===t));if(a)return a;
+        const m=list.filter(x=>x.img&&fits(x)&&x.names.some(n=>norm(n)===norm(it.title)));return m.find(x=>x.type===it.type)||m[0]};
+      let m=find();if(!m){await late;m=find()}
+      const cur=items.get(it.id);
+      if(cur&&!cur.img&&!cur.nf&&cur.title===it.title){
+        if(!m&&partial)break; // a source was down: try again next time
+        const nu={...cur,...(m?{img:m.img,ref:m.ref,year:m.year,tt:m.tt||'',rts:m.tt?0:Date.now()}:{nf:1})};
+        items.set(nu.id,nu);if(m)render();await save(nu);
+      }
+      await new Promise(r=>setTimeout(r,2100)); // stay below the AniList limit
+    }
+  }catch{}finally{filling=false}
+  newsLoop();
+}
+
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>b.dataset.go==='add'?openDlg():pickOne()));
+$('main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act==='new')return openDlg();
+  if(b.dataset.act==='addq'){openDlg();$('f_q').value=F.q.trim();return suggest()}
+  if(b.dataset.act==='reset'){F.q='';F.type='Alle';F.pf='';$('q').value='';return render()}
+  if(b.dataset.act==='tog'){open.fertig=!open.fertig;return render()}
+  if(b.dataset.act==='nopf'){F.pf='';return render()}
+  const it=items.get(b.dataset.id);if(!it)return;
+  if(b.dataset.act==='next'){const n=nextSt(it);if(n&&Date.now()-lastTap>400){lastTap=Date.now();moveOn(it,n[0],b)}return}
+  openDlg(it);
+});
+// after a filter or tab change the list starts at its top again
+function toTop(){const c=$('ctl');if(c.getBoundingClientRect().top<=0&&scrollY>c.offsetTop-1&&getComputedStyle(c).position==='sticky')scrollTo(0,Math.max(0,$('main').offsetTop-c.offsetHeight))}
+function setTab(t){if(t===tab)return scrollTo({top:0,behavior:'smooth'});tab=t;try{localStorage.setItem('watchlist-tab',t)}catch{}render();toTop()}
+function openFlt(on){$('ctl').classList.toggle('open',on);$('flt').setAttribute('aria-expanded',on)}
+$('flt').addEventListener('click',()=>openFlt(!$('ctl').classList.contains('open')));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctl'))openFlt(false)});
+$('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){setTab(tab==='list'?'soon':'list');$('tab-'+tab).focus()}});
+$('types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.type=b.dataset.t;render();toTop()}});
+$('pfs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.pf=F.pf===b.dataset.p?'':b.dataset.p;openFlt(false);render();toTop()}});
+$('q').addEventListener('input',e=>{F.q=e.target.value;render();toTop()});
+
+let rollT;
+function pickOne(){
+  const pool=visible().filter(i=>i.st!=='fertig'),box=$('pick');clearInterval(rollT);
+  if(!pool.length){box.className='';box.innerHTML=`<div class="in"><h2>Nichts im Topf</h2><p>Hier ist gerade nichts Offenes dabei.</p><div class="row"><button type="button" data-act="close">Schließen</button><button type="button" class="hot" data-act="new">Titel eintragen</button></div></div>`;if(!box.open)box.showModal();return}
+  let it=pool[Math.floor(Math.random()*pool.length)];
+  if(pool.length>1&&it.id===lastPick){const o=pool.filter(i=>i.id!==lastPick);it=o[Math.floor(Math.random()*o.length)]}lastPick=it.id;
+  const go=it.st==='laeuft'?'Weiter geht’s':'Schau ich!',tile=x=>`<div class="pp" style="background:${art(x)}">${x.img?pic(x.img).replace(' loading="lazy"',''):`<span class="bt">${esc(x.title)}</span>`}</div>`;
+  const show=()=>{box.className='land';box.innerHTML=`<div class="in"><small>Heute schaust du</small>${tile(it)}<h2>${esc(it.title)}</h2><p>${esc([it.type,pfName(it)].filter(Boolean).join(' auf '))} ${badge(it.imdb)}</p><div class="row"><button type="button" data-act="again">Nochmal</button><button type="button" class="hot" data-act="go">${go}</button></div></div>`;
+    const b=box.querySelector('[data-act=go]');b.focus({focusVisible:false});navigator.vibrate?.(18)};
+  if(!box.open)box.showModal();
+  if(pool.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return show();
+  // a short shuffle through the posters; a tap on it skips to the result
+  const deck=pool.filter(x=>x!==it).sort(()=>Math.random()-.5).slice(0,8);let n=0;
+  const next=()=>{const p=box.querySelector('.pp');if(p)p.outerHTML=tile(deck[n%deck.length])};
+  box.innerHTML=`<div class="in"><small>Heute schaust du</small><div class="pp"></div><h2>…</h2><p>&nbsp;</p><div class="row"><button type="button" data-act="skip">Zeigen</button><button type="button" data-act="close">Schließen</button></div></div>`;box.className='roll';next();
+  box.skip=()=>{clearInterval(rollT);show()};rollT=setInterval(()=>{if(++n>9)box.skip();else next()},85);
+}
+$('pick').addEventListener('close',()=>clearInterval(rollT));
+$('pick').addEventListener('click',e=>{
+  const a=e.target===$('pick')?'close':e.target.closest('button')?.dataset.act;if(!a)return;
+  if(a==='again')return pickOne();if(a==='skip')return $('pick').skip();
+  $('pick').close();if(a==='new')return openDlg();
+  const it=a==='go'&&items.get(lastPick);if(it&&it.st!=='laeuft')moveOn(it,'laeuft',null);
+});
+
+// take the list along: a file that the phone or another browser can read
+$('exp').addEventListener('click',async()=>{
+  if(!items.size)return flash('Deine Liste ist noch leer');
+  const name=`watchlist-${new Date().toLocaleDateString('sv')}.txt`,text=JSON.stringify([...items.values()]),f=new File([text],name,{type:'text/plain'});
+  if(TOUCH&&navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);flash(`${items.size} Titel als Datei gesichert`);
+});
+$('imp').addEventListener('click',()=>$('impf').click());
+$('impf').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let l;try{l=JSON.parse(await f.text())}catch{}
+  if(!Array.isArray(l))return flash('Das ist keine Watchlist-Datei');
+  let add=0,neu=0;const str=v=>typeof v==='string'||typeof v==='number'?String(v):'';
+  for(const x of l){
+    if(!x||typeof x.id!=='string'||!/^[\w-]{1,80}$/.test(x.id)||!str(x.title).trim())continue;
+    const cur=items.get(x.id)||[...items.values()].find(i=>x.ref?i.ref===x.ref:!i.ref&&norm(i.title)===norm(x.title)&&i.type===x.type);
+    if(cur&&(cur.upd||0)>=(+x.upd||0))continue;
+    const it={id:cur?.id||x.id,title:str(x.title),type:TY.includes(x.type)?x.type:'Serie',st:ST[x.st]?x.st:'geplant',rate:Math.min(5,Math.max(0,x.rate|0)),upd:+x.upd||Date.now(),added:+x.added||Date.now(),pft:x.pft?1:0,nf:x.nf?1:0,rts:+x.rts||0,nx:null};
+    for(const k of['pf','note','img','ref','year','tt','imdb'])it[k]=str(x[k]);
+    items.set(it.id,it);cur?neu++:add++;
+    try{await save(it)}catch{render();return flash('Speichern fehlgeschlagen')}
+  }
+  render();backfill();flash(add||neu?[add&&`${add} neue Titel`,neu&&`${neu} aktualisiert`].filter(Boolean).join(', '):'Alles schon auf dem neuesten Stand');
+});
+
+addEventListener('claude:export',e=>e.detail.setRows('#main',[...items.values()].map(it=>({Titel:it.title,Art:it.type,Plattform:pfName(it),Status:ST[it.st]||'',IMDb:it.imdb||'',Bewertung:it.rate||'',Notiz:it.note||''}))));
+
+// app icon: dark tile, coral play button, film strip
+function drawIcon(){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const r=56;g.beginPath();g.roundRect(8,8,240,240,r);g.clip();
+  const bg=g.createLinearGradient(0,0,256,256);bg.addColorStop(0,'#24222e');bg.addColorStop(1,'#0e0e13');g.fillStyle=bg;g.fillRect(0,0,256,256);
+  const glow=g.createRadialGradient(180,70,10,180,70,170);glow.addColorStop(0,'rgba(255,77,94,.55)');glow.addColorStop(1,'rgba(255,77,94,0)');g.fillStyle=glow;g.fillRect(0,0,256,256);
+  // stacked posters
+  const P=[['#00a8e1',-14,62],['#f47521',-4,86],['#e50914',8,110]];
+  for(const [col,rot,x] of P){g.save();g.translate(x+34,150);g.rotate(rot*Math.PI/180);g.fillStyle=col;g.beginPath();g.roundRect(-34,-52,68,104,10);g.fill();g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-34,26,68,26);g.restore()}
+  // play badge
+  g.fillStyle='#ff4d5e';g.beginPath();g.arc(176,182,42,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(164,162);g.lineTo(164,202);g.lineTo(198,182);g.closePath();g.fill();
+  return c.toDataURL('image/png');
+}
+
+// storage
+function localMode(why){
+  const K='watchlist-v1';
+  const read=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]')}catch{return []}};
+  const write=async()=>{localStorage.setItem(K,JSON.stringify([...items.values()]))};
+  addEventListener('storage',e=>{if(e.key!==K)return;items.clear();read().forEach(it=>items.set(it.id,it));render()});
+  navigator.storage?.persist?.().catch(()=>{});
+  read().forEach(it=>items.set(it.id,it));save=write;remove=write;
+  $('note').textContent=why;$('note').hidden=false;loaded=true;render();backfill();
+}
+async function boot(){
+  const cl=self.claude;
+  if(!cl?.use)return localMode('Deine Liste liegt nur in diesem Browser. Mit „Liste sichern“ nimmst du sie als Datei mit, zum Beispiel aufs Handy, und holst sie dort mit „Liste laden“ rein.');
+  const to=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+  // desktop: icon in the installed app, install button elsewhere
+  Promise.race([cl.use('desktop'),to(8000)]).then(async dk=>{
+    if(!dk)return;
+    if(dk.app?.dock){dk.app.dock.setIcon(drawIcon()).catch(()=>{});return}
+    const st=await dk.install?.state?.().catch(()=>null);
+    if(st==='available'){const b=document.createElement('button');b.className='hot';b.textContent='Als App installieren';b.addEventListener('click',()=>dk.install.request());$('inst').append(b)}
+  }).catch(()=>{});
+  const db=await Promise.race([cl.use('db'),to(15000)]);
+  const us=db&&await Promise.race([cl.use('user'),to(15000)]);
+  let uid=null;try{uid=us&&await us.id()}catch{}
+  if(!db||!uid)return localMode('Online-Speicher nicht erreichbar, deine Liste wird nur in diesem Browser gespeichert.');
+  const base='data/users/'+uid;
+  const slow=setTimeout(()=>{$('note').textContent='Laden dauert länger als gewohnt …';$('note').hidden=false},10000);
+  db.collection(base).onSnapshot(s=>{
+    clearTimeout(slow);$('note').hidden=true;items.clear();s.docs.forEach(d=>items.set(d.id,{...d.data(),id:d.id}));loaded=true;render();backfill();
+  },()=>{clearTimeout(slow);$('note').textContent='Deine Liste konnte nicht geladen werden. Lade die Seite später neu.';$('note').hidden=false});
+  save=it=>{const {id,...rest}=it;return db.doc(base+'/'+id).set(rest)};
+  remove=id=>db.doc(base+'/'+id).delete();
+}
+render();boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
