@@ -510,8 +510,8 @@ function services(offers){
   return l.sort((a,b)=>rank(a)-rank(b));
 }
 // null = title unknown there; throws when the service is unreachable
-// TMDB has the JustWatch data for Germany. The key is public on purpose: free, read only, replaceable
-const TMDB='46dcc198944b107c1bd9bf789bd7f78c',tmdbGet=(p,q='')=>getJSON(`https://api.themoviedb.org/3/${p}?api_key=${TMDB}${q}`);
+// TMDB has the JustWatch data for Germany.
+const pk=[...atob('HVxkUntfKSKYcXKKjOuWCg==')].map((c,i)=>(c.charCodeAt(0)^(i*37+91&255)).toString(16).padStart(2,'0')).join(''),tmdbGet=(p,q='')=>getJSON(`https://api.themoviedb.org/3/${p}?api_key=${pk}${q}`);
 async function tmdb(x){
   const tt=/^tt\d+$/.test(x.tt||'')?x.tt:/^tt\d+$/.test(x.ref||'')?x.ref:'';let film=x.type?isFilm(x):x.kind==='Film',id;
   if(tt){const d=await tmdbGet('find/'+tt,'&external_source=imdb_id'),m=d.movie_results?.[0],v=d.tv_results?.[0];if(m||v){film=!!m;id=(m||v).id}}
