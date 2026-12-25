@@ -269,7 +269,14 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
   dialog[open]{animation:sheet .28s cubic-bezier(.2,.9,.3,1)}
   @keyframes sheet{from{transform:translateY(100%)}}
   #frm{max-height:94dvh}
+  dialog[open]:has(#frm[data-step="1"]){animation:fade .18s ease-out}
+  @keyframes fade{from{opacity:0}}
   #frm[data-step="1"]{height:94dvh}
+  #dlg.kb{top:var(--vt);bottom:auto;margin:0;height:var(--vh);max-height:none;border-radius:0;border:0;padding-top:var(--st)}
+  #dlg.kb #frm{height:100%;max-height:none}
+  #dlg.kb .dh{padding-top:8px}
+  #dlg.kb .dh::before{display:none}
+  #dlg.kb .fa{padding-bottom:12px}
   .dh{position:relative;padding:20px 14px 10px 18px;touch-action:none}
   .dh::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:#4a4a5a}
   .dh h2{font-size:26px}
@@ -470,7 +477,16 @@ $('tseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 $('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} ${n>1?'Sterne':'Stern'}">★</button>`).join('');
 function setRate(n){$('f_rate').value=n;showRate();$('stars').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-pressed',+b.dataset.n===n)})}
 $('stars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.n===+$('f_rate').value?0:+b.dataset.n)});
-function step(n){$('frm').dataset.step=n;$('fh').textContent=n===1?'Was schaust du?':editing?'Bearbeiten':'Auf die Liste';if(n===1)$('f_q').focus()}
+function step(n){$('frm').dataset.step=n;$('fh').textContent=n===1?'Was schaust du?':editing?'Bearbeiten':'Auf die Liste';if(n===1)$('f_q').focus({preventScroll:true})}
+// phone keyboard: the sheet fills exactly the part of the screen that is left, wherever the phone has pushed it
+const vv=self.visualViewport;
+function fitKb(){
+  const d=$('dlg'),on=!!vv&&d.open&&innerWidth<700&&vv.scale<1.05&&innerHeight-vv.height>120,was=d.classList.contains('kb');
+  d.classList.toggle('kb',on);if(!on)return;
+  d.style.setProperty('--vh',vv.height+'px');d.style.setProperty('--vt',vv.offsetTop+'px');
+  if(!was&&$('frm').dataset.step==='2')document.activeElement?.scrollIntoView({block:'nearest'});
+}
+vv?.addEventListener('resize',fitKb);vv?.addEventListener('scroll',fitKb);
 $('f_title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('stseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSt(b.dataset.s)});
 
