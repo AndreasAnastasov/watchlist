@@ -46,7 +46,9 @@ body>.wrap{width:100%}
 .rb{width:48px;min-height:48px;padding:0;display:grid;place-items:center}
 .rb.on,.rb[aria-expanded=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 /* filters: only there when there is something to filter */
-.ctl{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + var(--st)) 0 10px;margin-top:calc(-1*var(--st))}
+/* strip behind the phone's status bar, so nothing scrolls through the clock */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--st);background:var(--bg);z-index:6}
+.ctl{position:sticky;top:var(--st);z-index:5;background:var(--bg);padding:10px 0}
 .ctl .wrap{display:grid;gap:12px}
 .sb{position:relative;display:none;max-width:520px}
 .ctl.find .sb{display:block}
@@ -946,7 +948,7 @@ $('main').addEventListener('click',e=>{
   openDlg(it);
 });
 // after a filter or tab change the list starts at its top again
-function toTop(){const c=$('ctl');if(c.hidden){if(scrollY>$('main').offsetTop)scrollTo(0,$('main').offsetTop);return}if(c.getBoundingClientRect().top<=0&&scrollY>c.offsetTop-1&&getComputedStyle(c).position==='sticky')scrollTo(0,Math.max(0,$('main').offsetTop-c.offsetHeight))}
+function toTop(){const c=$('ctl');if(c.hidden){if(scrollY>$('main').offsetTop)scrollTo(0,$('main').offsetTop);return}const st=parseFloat(getComputedStyle(c).top)||0;if(c.getBoundingClientRect().top<=st+1&&scrollY>0&&getComputedStyle(c).position==='sticky')scrollTo(0,Math.max(0,$('main').offsetTop-c.offsetHeight-st))}
 function setTab(t){if(t===tab)return scrollTo({top:0,behavior:'smooth'});tab=t;try{localStorage.setItem('watchlist-tab',t)}catch{}render();toTop()}
 function openFlt(on){$('ctl').classList.toggle('open',on);$('flt').setAttribute('aria-expanded',on);syncCtl()}
 $('sbtn').addEventListener('click',()=>{const on=$('ctl').classList.toggle('find');$('sbtn').setAttribute('aria-expanded',on);syncCtl();if(on)$('q').focus();else if(F.q){F.q=$('q').value='';render()}});
@@ -1072,7 +1074,7 @@ function startSync(){
 }
 function drawSyn(err){
   const b=$('synin');
-  if(!key()){b.innerHTML=`<p>Mit einem Schlüssel von GitHub gleichen sich deine Geräte von selbst ab. Er bleibt nur auf deinen Geräten.</p><form id="synf"><label>Schlüssel<input id="f_syn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" enterkeyhint="go"></label>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button type="submit" class="hot">Verbinden</button></form><p><a href="https://github.com/settings/personal-access-tokens/new?name=Watchlist&description=Watchlist%20abgleichen&expires_in=365&contents=write" target="_blank" rel="noopener noreferrer">Schlüssel bei GitHub erstellen</a></p>`;return}
+  if(!key()){b.innerHTML=`<p>Mit einem Schlüssel von GitHub gleichen sich deine Geräte von selbst ab. Er bleibt nur auf deinen Geräten.</p><form id="synf"><label>Schlüssel<input id="f_syn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" enterkeyhint="go"></label>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button type="submit" class="hot">Verbinden</button></form><p><a href="https://github.com/settings/personal-access-tokens/new?name=Watchlist&description=Watchlist%20abgleichen&expires_in=none&contents=write" target="_blank" rel="noopener noreferrer">Schlüssel bei GitHub erstellen</a></p>`;return}
   b.innerHTML=`<p>${esc($('note').textContent)}</p><button type="button" class="hot" data-y="qr">Handy verbinden</button><button type="button" data-y="copy">Schlüssel kopieren</button><button type="button" class="lnk" data-y="off">Dieses Gerät trennen</button>`;
 }
 $('synb').addEventListener('click',()=>{drawSyn();$('syn').showModal()});
