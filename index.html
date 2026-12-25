@@ -220,6 +220,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
 #nxbox .big{font-size:16px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #nxbox p{margin:0;color:var(--mute)}
 #nxbox a{color:var(--ink);text-decoration:none;display:block;padding:8px 0;border-top:1px solid var(--line);line-height:1.35}
+#nxbox a.in{display:inline;padding:0;border:0;text-decoration:underline;text-underline-offset:3px}
 #nxbox a small{display:block;color:var(--mute);margin-top:2px}
 .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:#3a3a48;color:#fff}
 .tag.fix{background:#1f9d61}.tag.rum{background:#f5c518;color:#111}
@@ -366,7 +367,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
 
 <main class="wrap" id="main" role="tabpanel"><div class="blank"><h2>Lädt …</h2></div></main>
 
-<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="synb" hidden>Geräte verbinden</button><button type="button" id="nfbtn">Netflix-Verlauf laden</button><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><p class="cr">Streaming-Daten von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
+<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="synb" hidden>Geräte verbinden</button><button type="button" id="nfbtn">Netflix-Verlauf laden</button><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><p class="cr">Termine von <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVmaze</a>, AniList und TMDB. Anbieter in Österreich von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
 
 <button type="button" class="hot fab" data-go="add" aria-label="Titel hinzufügen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="bar" aria-label="Hauptmenü">
@@ -412,8 +413,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ST={laeuft:'Schaue ich gerade',geplant:'Will ich sehen',pause:'Pausiert',fertig:'Fertig'};
 const STS={laeuft:'Läuft',geplant:'Geplant',pause:'Pause',fertig:'Fertig'};
 const ORDER=['laeuft','geplant','pause','fertig'];
-const PFC={'netflix':'#e50914','prime video':'#00a8e1','amazon prime':'#00a8e1','disney+':'#1f4fd1','crunchyroll':'#f47521','apple tv+':'#6e6e76','wow':'#14a85a','paramount+':'#0064ff','joyn':'#d4006b','rtl+':'#e8251a','ard mediathek':'#003480','zdf':'#fa7d19','youtube':'#cc0000','adn':'#0096d6','hbo max':'#7b2ff7','toggo':'#e2a100','mubi':'#3c5bd6'};
-const PF_DEFAULT=['Netflix','Prime Video','Disney+','Crunchyroll','HBO Max','Apple TV+','WOW','Paramount+','Joyn','RTL+','ARD Mediathek','ZDF','YouTube'];
+const PFC={'netflix':'#e50914','prime video':'#00a8e1','amazon prime':'#00a8e1','disney+':'#1f4fd1','crunchyroll':'#f47521','apple tv+':'#6e6e76','wow':'#14a85a','paramount+':'#0064ff','joyn':'#d4006b','rtl+':'#e8251a','ard mediathek':'#003480','zdf':'#fa7d19','orf on':'#c8102e','youtube':'#cc0000','adn':'#0096d6','hbo max':'#7b2ff7','toggo':'#e2a100','mubi':'#3c5bd6'};
+const PF_DEFAULT=['Netflix','Prime Video','Disney+','Crunchyroll','HBO Max','Apple TV+','WOW','Paramount+','Joyn','RTL+','ORF ON','ARD Mediathek','ZDF','YouTube'];
 const hash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const pfColor=p=>{const k=(p||'').trim().toLowerCase();return PFC[k]||(k?`hsl(${hash(k)%360} 55% 45%)`:'#5d5a68')};
@@ -447,7 +448,7 @@ const IC={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',ok:'<path d
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 // the one step that usually comes next, reachable without opening the title
 const nextSt=it=>it.st==='fertig'?null:it.st==='laeuft'||it.type==='Film'?['fertig','ok','Fertig geschaut']:['laeuft','play',it.st==='pause'?'Weiterschauen':'Anfangen'];
-const soonDate=n=>n?.d&&exact(n.d)&&dEnd(n.d)>=Date.now()&&dEnd(n.d)-Date.now()<14*DAY?`<span class="nx">${esc(dShort(n.d))}</span>`:'';
+const soonDate=n=>n?.d&&n.sure&&exact(n.d)&&dEnd(n.d)>=Date.now()&&dEnd(n.d)-Date.now()<14*DAY?`<span class="nx">${esc(dShort(n.d))}</span>`:'';
 function poster(it){
   const p=pfName(it),n=nextSt(it),r=Math.min(5,Math.max(0,it.rate|0));
   return `<div class="tile${it.st==='fertig'?' done':''}"><button type="button" class="poster${it.img?' pic':''}" data-id="${esc(it.id)}" aria-label="${esc(it.title)} – ${esc(it.type||'')}, ${esc(p)}, ${esc(ST[it.st]||'')}${it.imdb?', IMDb '+esc(it.imdb):''}${r?`, ${r} von 5 Sternen`:''}">
@@ -622,7 +623,7 @@ $('tst').addEventListener('click',e=>{const b=e.target.closest('button'),it=item
 // ---- where it streams in Germany (JustWatch)
 let P={on:new Set(),found:[],touched:false,done:false,run:0};
 const PFN={'netflix standard with ads':'Netflix','amazon prime video':'Prime Video','amazon prime video with ads':'Prime Video','amazon prime video free with ads':'Prime Video','disney plus':'Disney+','apple tv plus':'Apple TV+','apple tv':'Apple TV+','paramount plus':'Paramount+','paramount+ with ads':'Paramount+','joyn plus':'Joyn','rtl plus':'RTL+','anime digital network':'ADN','animation digital network':'ADN','wow':'WOW','max':'HBO Max'};
-const JWQ='query S($q:String!){popularTitles(country:DE,first:8,filter:{searchQuery:$q}){edges{node{objectType content(country:DE,language:"de"){title originalTitle originalReleaseYear externalIds{imdbId}} offers(country:DE,platform:WEB){monetizationType package{clearName}}}}}}';
+const JWQ='query S($q:String!){popularTitles(country:AT,first:8,filter:{searchQuery:$q}){edges{node{objectType content(country:AT,language:"de"){title originalTitle originalReleaseYear externalIds{imdbId}} offers(country:AT,platform:WEB){monetizationType package{clearName}}}}}}';
 function services(offers){
   const st=offers.filter(o=>/^(FLATRATE|FREE|ADS)$/.test(o.monetizationType)).map(o=>o.package.clearName.trim().replace(/,/g,' ').replace(/^Crunchyroll (Amazon|Apple TV) Channel$/i,'Crunchyroll'));
   // add-on channels cost extra: only name them when there is no normal service
@@ -632,9 +633,9 @@ function services(offers){
   return l.sort((a,b)=>rank(a)-rank(b));
 }
 // null = title unknown there; throws when the service is unreachable
-// TMDB has the JustWatch data for Germany.
+// TMDB has the JustWatch data for Austria.
 const pk=[...atob('HVxkUntfKSKYcXKKjOuWCg==')].map((c,i)=>(c.charCodeAt(0)^(i*37+91&255)).toString(16).padStart(2,'0')).join(''),tmdbGet=(p,q='')=>getJSON(`https://api.themoviedb.org/3/${p}?api_key=${pk}${q}`);
-async function tmdb(x){
+async function tmdbId(x){
   const tt=/^tt\d+$/.test(x.tt||'')?x.tt:/^tt\d+$/.test(x.ref||'')?x.ref:'';let film=x.type?isFilm(x):x.kind==='Film',id;
   if(tt){const d=await tmdbGet('find/'+tt,'&external_source=imdb_id'),m=d.movie_results?.[0],v=d.tv_results?.[0];if(m||v){film=!!m;id=(m||v).id}}
   // no IMDb number (some anime): only an exact name from about the same year
@@ -643,10 +644,13 @@ async function tmdb(x){
     const m=(d.results||[]).find(r=>[r.title,r.name,r.original_title,r.original_name].some(t=>t&&all.has(norm(t)))&&(!x.year||Math.abs(parseInt(r.release_date||r.first_air_date)-x.year)<=1));
     if(m){id=m.id;film=kind==='movie';break}
   }
-  if(!id)return null;
-  const de=(await tmdbGet(`${film?'movie':'tv'}/${id}/watch/providers`)).results?.DE||{},o=[];
-  for(const k of['flatrate','free','ads'])(de[k]||[]).forEach(p=>o.push({monetizationType:k.toUpperCase(),package:{clearName:p.provider_name}}));
-  return {list:services(o),buy:!!(de.rent||de.buy)};
+  return id?{id,film}:null;
+}
+async function tmdb(x){
+  const t=await tmdbId(x);if(!t)return null;const {id,film}=t;
+  const land=(await tmdbGet(`${film?'movie':'tv'}/${id}/watch/providers`)).results?.AT||{},o=[];
+  for(const k of['flatrate','free','ads'])(land[k]||[]).forEach(p=>o.push({monetizationType:k.toUpperCase(),package:{clearName:p.provider_name}}));
+  return {list:services(o),buy:!!(land.rent||land.buy)};
 }
 // Without TMDB: JustWatch knows it exactly but answers only some addresses. Otherwise Wikidata and AniList: who made it, who lists it
 let jwDown=false;
@@ -709,7 +713,7 @@ async function findPf(x,auto){
 }
 $('pfseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){P.more=true;return drawPf()}const p=b.dataset.p;P.touched=true;P.on.has(p)?P.on.delete(p):P.on.add(p);if(!P.found.includes(p))P.found.push(p);b.setAttribute('aria-pressed',P.on.has(p))});
 $('f_pf').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('f_pf').value.trim()){e.preventDefault();addPf()}});
-$('f_pf').addEventListener('blur',addPf);
+$('f_pf').addEventListener('blur',()=>setTimeout(addPf,200)); // after the tap that took the focus, or it would miss its button
 
 // ---- title search: IMDb titles (Cinemeta), anime (AniList), German names (Wikidata)
 let sel=null,noPic=false,sug=[],act=-1,sugT,ctl=null;
@@ -875,7 +879,7 @@ async function showNext(tt){
   const e=(await getJSON(`https://api.tvmaze.com/shows/${s.id}?embed[]=nextepisode&embed[]=seasons`))._embedded||{},now=new Date().toLocaleDateString('sv-SE');
   // long-running anime count their seasons by year: those numbers are no use to anyone
   const ss=(e.seasons||[]).filter(x=>x.number<1000),last=Math.max(0,...ss.filter(x=>x.premiereDate&&x.premiereDate<=now).map(x=>x.number)),n=e.nextepisode;
-  const o={what:'',d:'',ended:s.status==='Ended',sn:last?last+1:0};
+  const o={what:'',d:'',ended:s.status==='Ended',sn:last?last+1:0,svc:s.webChannel?.name||s.network?.name||'',cc:(s.webChannel||s.network)?.country?.code||'',url:/^https:\/\/www\.tvmaze\.com\//.test(s.url||'')?s.url:''};
   if(n?.airdate){
     o.what=n.season>=1000?'Neue Folge':n.number===1?'Staffel '+n.season:`Staffel ${n.season}, Folge ${n.number}`;o.d=n.airtime&&n.airstamp?new Date(n.airstamp).toISOString():n.airdate;
   }else{
@@ -884,18 +888,40 @@ async function showNext(tt){
   }
   return o;
 }
-async function dates(x){
-  const o={at:Date.now(),what:'',d:'',ended:false,sn:0},tt=x.tt||(/^tt/.test(x.ref||'')?x.ref:'');
-  const an=/^al\d+$/.test(x.ref||'')?await animeNext(+x.ref.slice(2)):null;
-  if(tt&&x.type!=='Film'){
-    const s=await showNext(tt);
-    if(s)Object.assign(o,s);
-  }else if(tt&&+x.year>=new Date().getFullYear()){
-    const m=(await getJSON(`https://v3-cinemeta.strem.io/meta/movie/${tt}.json`).catch(()=>({}))).meta;
-    if(m?.released&&Date.parse(m.released)>Date.now()){o.what='Kommt raus';o.d=m.released.slice(0,10)}
+// Austria: a date counts only with proof. Either it is an Austrian date, or the service that starts it everywhere at once runs here,
+// and two sources name the same day. Everything else is shown as what it is: a date from another country, or from one source only
+const CORE=new Set(['Netflix','Disney+','Apple TV+']),svcOf=n=>MADE.find(([r])=>r.test(n||''))?.[1]||'';
+const sameDay=(a,b)=>exact(a)&&exact(b)&&Math.abs(Date.parse(a.slice(0,10))-Date.parse(b.slice(0,10)))<=DAY;
+async function filmDate(id,o){
+  const d=await tmdbGet('movie/'+id,'&language=de-DE&append_to_response=release_dates'),today=new Date().toLocaleDateString('sv-SE');
+  o.l.push(['TMDB','https://www.themoviedb.org/movie/'+id]);
+  for(const cc of ['AT','DE','US']){
+    const l=(d.release_dates?.results?.find(r=>r.iso_3166_1===cc)?.release_dates||[]).filter(r=>r.type>1).map(r=>({t:r.type,d:r.release_date.slice(0,10)})).sort((a,b)=>a.d<b.d?-1:1),n=l.find(r=>r.d>=today);
+    if(n)return Object.assign(o,{what:n.t<4?'Im Kino':n.t===5?'Auf Disc':n.t===6?'Im Fernsehen':'Digital',d:n.d,land:cc,sure:cc==='AT'});
+    if(l.length&&cc==='AT')return o; // has been out here
   }
-  if(an)Object.assign(o,an,{ended:false});
-  if(o.d&&dEnd(o.d)<Date.now()){o.what='';o.d=''}
+  return o;
+}
+async function dates(x){
+  const o={v:2,at:Date.now(),what:'',d:'',ended:false,sn:0,land:'',sure:false,l:[]},t=await tmdbId(x).catch(()=>null);
+  if(t?.film||(!t&&x.type==='Film'))return t?filmDate(t.id,o):o;
+  const an=/^al\d+$/.test(x.ref||'')?await animeNext(+x.ref.slice(2)):null;
+  const d=t&&await tmdbGet('tv/'+t.id,'&language=de-DE&append_to_response=external_ids,watch/providers').catch(()=>null);
+  const tt=x.tt||(/^tt/.test(x.ref||'')?x.ref:'')||d?.external_ids?.imdb_id||'',m=tt?await showNext(tt):null,today=new Date().toLocaleDateString('sv-SE');
+  const here=d?services((d['watch/providers']?.results?.AT?.flatrate||[]).map(p=>({monetizationType:'FLATRATE',package:{clearName:p.provider_name}}))):[];
+  const ne=d?.next_episode_to_air,ns=ne?null:(d?.seasons||[]).find(q=>q.season_number>0&&q.air_date>today);
+  const td=ne?{d:ne.air_date||'',what:ne.season_number>=1000?'Neue Folge':ne.episode_number===1?'Staffel '+ne.season_number:`Staffel ${ne.season_number}, Folge ${ne.episode_number}`}:ns?{d:ns.air_date,what:'Staffel '+ns.season_number}:null;
+  if(m)o.l.push(['TVmaze',m.url||'https://www.tvmaze.com']);if(d)o.l.push(['TMDB','https://www.themoviedb.org/tv/'+t.id]);
+  o.ended=m?m.ended:/^(Ended|Canceled)$/.test(d?.status||'');o.sn=m?.sn||0;
+  const main=m?.d?m:td?.d?td:null,runs=(svc,cc)=>cc==='AT'||cc==='DE'||(!cc&&!!svc&&(here.includes(svc)||(!here.length&&CORE.has(svc))));
+  if(main){
+    const both=!!(m?.d&&td?.d&&sameDay(m.d,td.d)),svc=m?.svc?svcOf(m.svc):(d?.networks||[]).map(n=>svcOf(n.name)).find(Boolean)||'',cc=m?.svc?m.cc:svc?'':(d?.origin_country||[])[0]||'';
+    Object.assign(o,{what:main.what,d:main.d,ended:false});
+    if(runs(svc,cc)){o.land='AT';o.sure=both}else o.land=cc||'XX';
+    o.l=o.l.filter(([n])=>n==='TVmaze'?m?.d:td?.d);
+  }else if(m?.what){o.what=m.what;o.l=o.l.filter(([n])=>n==='TVmaze')}
+  if(an&&!(o.d&&o.land==='AT')&&(an.d||!o.what))Object.assign(o,an,{ended:false,land:'JP',sure:false,l:[['AniList','https://anilist.co/anime/'+x.ref.slice(2)]]});
+  if(o.d&&dEnd(o.d)<Date.now()){o.what='';o.d='';o.land='';o.sure=false}
   return o;
 }
 const RUM=/ger(ü|ue)cht|angeblich|leak|\bsoll(en)?\b|könnte|insider|spekul|vermut|\bwohl\b|hinweis|munkel|rumou?r|reportedly|\bcould\b|\bmight\b|\blikely\b/i;
@@ -906,7 +932,7 @@ const NP='watchlist-news-pause';
 const paused=()=>{try{return +localStorage.getItem(NP)>Date.now()}catch{return false}};
 async function googleNews(st,season){
   if(paused())return null;
-  const rss='https://news.google.com/rss/search?q='+encodeURIComponent(`"${st}" "${season}" when:120d`)+'&hl=de&gl=DE&ceid=DE:de';
+  const rss='https://news.google.com/rss/search?q='+encodeURIComponent(`"${st}" "${season}" when:120d`)+'&hl=de&gl=AT&ceid=AT:de';
   const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss),{signal:AbortSignal.timeout(9000)}).catch(()=>null);
   const d=await r?.json().catch(()=>null);
   if(d?.status!=='ok'){if(/today/i.test(d?.message||''))try{localStorage.setItem(NP,new Date().setUTCHours(24,0,0,0))}catch{}return null}
@@ -934,33 +960,39 @@ async function headlines(x,nx){
   return {news:l.slice(0,3),guess,nat:Date.now()-(full?0:2*DAY)};
 }
 const wantsNews=(x,n)=>n&&x.type!=='Film'&&!n.ended&&!exact(n.d);
-const datesOld=n=>!n||Date.now()-n.at>(n.ended?7*DAY:DAY/2)||(n.d&&dEnd(n.d)<Date.now());
+const datesOld=n=>!n||(!n.v&&!n.ended)||Date.now()-n.at>(n.ended?7*DAY:DAY/2)||(n.d&&dEnd(n.d)<Date.now());
 const newsOld=n=>Date.now()-(n?.nat||0)>3*DAY;
 const keepNews=(o,n)=>({...n,news:o?.news||[],guess:o?.guess||null,nat:o?.nat||0});
-// kind: fix = day is known, plan = announced, rum = only talk
+// kind: fix = the day is proven for Austria, plan = announced, elsewhere or by one source only, rum = only talk
+const LAND={US:'USA-Termin',JP:'Japan-Termin',DE:'Deutschland-Termin',GB:'UK-Termin',KR:'Korea-Termin'};
 function coming(it){
-  const n=it.nx;if(!n)return null;
-  if(n.d&&dEnd(n.d)>=Date.now())return {k:exact(n.d)?'fix':'plan',tag:exact(n.d)?'Termin steht':'Geplant',w:`${n.what} · ${dText(n.d)}`,o:dEnd(n.d)};
+  const n=it.nx;if(!n||(!n.v&&!n.ended))return null;
+  if(n.d&&dEnd(n.d)>=Date.now()){
+    const far=n.land!=='AT',fix=n.sure&&exact(n.d);
+    return {k:fix?'fix':'plan',tag:fix?'Termin steht':far?LAND[n.land]||'Auslands-Termin':exact(n.d)?'Nur eine Quelle':'Geplant',w:`${n.what} · ${dText(n.d)}`,o:dEnd(n.d),
+      no:fix?'':far?'Für Österreich ist noch nichts bestätigt.':exact(n.d)?'Noch nicht von einer zweiten Quelle bestätigt.':''};
+  }
   if(n.ended)return null;
-  if(n.guess)return {k:'rum',tag:'Nicht bestätigt',w:`${n.what||'Neue Staffel'} · man sagt ${n.guess.x}`,o:8e15};
-  if(n.what)return {k:'plan',tag:'Angekündigt',w:`${n.what} · Termin noch offen`,o:9e15};
+  if(n.guess)return {k:'rum',tag:'Nicht bestätigt',w:`${n.what||'Neue Staffel'} · man sagt ${n.guess.x}`,o:8e15,no:`Laut ${n.guess.s}, kein offizieller Termin.`};
+  if(n.what)return {k:'plan',tag:'Angekündigt',w:`${n.what} · Termin noch offen`,o:9e15,no:''};
   return null;
 }
+const srcOf=(n,c)=>c&&c.k!=='rum'?(n.l||[]).map(l=>l[0]).join(' und '):'';
 const inDays=d=>{const n=Math.ceil((dEnd(d)-Date.now())/DAY)-1;return n>1?`in ${n} Tagen`:''};
 function upCard(it,c,big){
-  const h=big&&c&&c.k!=='fix'&&it.nx?.news?.[0],n=it.nx;
-  const w=c?c.w+(c.k==='fix'&&inDays(n.d)?` · ${inDays(n.d)}`:''):!it.ref?'Kein Treffer in der Datenbank':!n?'Wird noch geprüft …':it.type==='Film'?(+it.year>new Date().getFullYear()?'Kommt '+it.year:'Schon erschienen'):n.ended?'Serie abgeschlossen':'Noch nichts angekündigt';
-  return `<button type="button" class="up" data-id="${esc(it.id)}"><span class="pp" style="background:${art(it)}">${pic(it.img)}</span><span><b>${esc(it.title)}</b><span class="w">${esc(w)}</span><span class="l">${c?`<span class="tag ${c.k}">${c.tag}</span>`:''}<span>${esc(pfList(it).join(', '))}</span></span>${h?`<span class="h">${h.r?'Gerücht: ':''}${esc(h.t)} (${esc(h.s)})</span>`:''}</span></button>`;
+  const h=big&&c?.k==='rum'&&it.nx?.news?.[0],n=it.nx,src=srcOf(n||{},c);
+  const w=c?c.w+(c.k==='fix'&&inDays(n.d)?` · ${inDays(n.d)}`:''):!it.ref?'Kein Treffer in der Datenbank':!n?'Wird noch geprüft …':it.type==='Film'?(+it.year>new Date().getFullYear()?`Kommt ${it.year}, Termin offen`:'Schon erschienen'):n.ended?'Serie abgeschlossen':'Noch nichts angekündigt';
+  return `<button type="button" class="up" data-id="${esc(it.id)}"><span class="pp" style="background:${art(it)}">${pic(it.img)}</span><span><b>${esc(it.title)}</b><span class="w">${esc(w)}</span><span class="l">${c?`<span class="tag ${c.k}">${c.tag}</span>`:''}<span>${esc(pfList(it).join(', '))}</span></span>${c&&(c.no||src||h)?`<span class="h">${esc([c.no,src&&'Quelle: '+src].filter(Boolean).join(' '))}${h?` ${esc(h.t)} (${esc(h.s)})`:''}</span>`:''}</span></button>`;
 }
 function soonView(v){
   const l=v.map(it=>({it,c:coming(it)})).sort((a,b)=>(a.c?.o||0)-(b.c?.o||0));
-  const G=[['Das kommt',x=>x.c,1],['Gerade nichts Neues',x=>!x.c&&x.it.st!=='fertig',0]];
+  const G=[['In Österreich',x=>x.c?.k==='fix',1],['Noch nicht bestätigt',x=>x.c&&x.c.k!=='fix',1],['Gerade nichts Neues',x=>!x.c&&x.it.st!=='fertig',0]];
   return G.map(([t,f,big])=>{const g=l.filter(f);return g.length?`<section class="sec"><div class="sh"><h2>${t}</h2><span class="cnt">${g.length}</span></div><div class="ups${big?' lg':''}">${g.map(x=>upCard(x.it,x.c,big)).join('')}</div></section>`:''}).join('');
 }
 let N={run:0,nx:null};
 function drawNx(x,n,busy){
   const c=coming({nx:n}),b=$('nxbox'),h=c&&c.k!=='fix'&&n.news?.[0];
-  b.innerHTML=c?`<div class="big">${esc(c.w)} <span class="tag ${c.k}">${c.tag}</span></div>`+(h?`<a href="${esc(h.u)}" target="_blank" rel="noopener noreferrer">${esc(h.t)}<small>${h.r?'Gerücht · ':''}${esc(h.s)}</small></a>`:''):'';
+  b.innerHTML=c?`<div class="big">${esc(c.w)} <span class="tag ${c.k}">${c.tag}</span></div>`+(c.no?`<p>${esc(c.no)}</p>`:'')+(c.k!=='rum'&&n.l?.length?`<p>Quelle: ${n.l.filter(l=>/^https:\/\//.test(l[1])).map(l=>`<a class="in" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0])}</a>`).join(' und ')}</p>`:'')+(h?`<a href="${esc(h.u)}" target="_blank" rel="noopener noreferrer">${esc(h.t)}<small>${h.r?'Gerücht · ':''}${esc(h.s)}</small></a>`:''):'';
 }
 // dialog: show what is known, then bring it up to date
 async function loadNx(x,id){
@@ -975,7 +1007,7 @@ async function loadNx(x,id){
 // background: dates for the whole list, then headlines, slowly
 const skipD=new Set(),skipN=new Set();
 async function dateNext(){
-  const it=[...items.values()].find(i=>i.ref&&!skipD.has(i.id)&&datesOld(i.nx)&&(i.st!=='fertig'||!i.nx||(i.type!=='Film'&&Date.now()-i.nx.at>7*DAY)));if(!it)return false;
+  const it=[...items.values()].find(i=>i.ref&&!skipD.has(i.id)&&datesOld(i.nx)&&(i.st!=='fertig'||(i.type!=='Film'&&(!i.nx||(!i.nx.v&&!i.nx.ended)||Date.now()-i.nx.at>7*DAY))));if(!it)return false;
   try{const n=await dates(it),cur=items.get(it.id);if(cur&&cur.ref===it.ref){const nu={...cur,nx:keepNews(cur.nx,n)};items.set(nu.id,nu);render();await save(nu)}}catch{skipD.add(it.id)}
   await wait(/^al/.test(it.ref)?2100:700);return true;
 }
@@ -1280,7 +1312,7 @@ async function nfDetail(o){
   return {id:(film?'nm':'nt')+o.r.id,film,n,total,kid:(o.r.genre_ids||[]).some(g=>g===10762||(film&&g===10751)),sure:o.sure,name:o.name,first:o.first,last:o.last,
     it:{title:d.title||d.name||o.name,type:jp?'Anime':film?'Film':'Serie',st,pf:'Netflix',pft:1,nf:1,rate:0,note:'',img:d.poster_path?'https://image.tmdb.org/t/p/w342'+d.poster_path:'',ref:tt,tt,imdb:'',year:String(d.release_date||d.first_air_date||'').slice(0,4),
       // finished titles are looked up when opened, not hundreds at once
-      rts:st==='fertig'?now:0,nx:{at:now-(st==='fertig'?Math.random()*6*DAY:0),what:next?`Staffel ${next.season_number}`:'',d:next?.air_date||'',ended,sn:d.number_of_seasons||0}}};
+      rts:st==='fertig'?now:0,nx:ended&&!next?{v:2,at:now-Math.random()*6*DAY,what:'',d:'',ended:true,sn:0}:null}};
 }
 let nfL=[],nfF='Alle',nfInfo='',nfRun=0;
 const SKIP='watchlist-nf-skip',skipped=()=>{try{return new Set(JSON.parse(localStorage.getItem(SKIP)||'[]'))}catch{return new Set()}};
