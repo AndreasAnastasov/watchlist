@@ -1,5 +1,5 @@
 // Watchlist: opens at once and without internet. The page comes from the store, a newer one is fetched behind it.
-const PAGE='watchlist-page-1',IMG='watchlist-img-1',MAX=400;
+const PAGE='watchlist-page-2',IMG='watchlist-img-1',MAX=400;
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(PAGE).then(c=>c.addAll(['./','manifest.webmanifest','icon-180.png','icon-192.png'].map(u=>new Request(u,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==PAGE&&k!==IMG)await caches.delete(k);await clients.claim()})()));
 let news=null; // did the last start bring a newer page?
