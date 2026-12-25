@@ -109,6 +109,33 @@ main{flex:1;padding-block:0 40px}
 .foot p{margin:0 0 4px}
 .foot .cr{margin:10px 0 0;font-size:13px}
 .foot a{color:inherit}
+/* Netflix history */
+#nfd{width:min(680px,calc(100vw - 24px))}
+#nfd[open]{display:flex;flex-direction:column}
+#nfin{display:flex;flex-direction:column;min-height:0;flex:1}
+.nft{display:grid;gap:14px;padding:4px 24px calc(24px + var(--sb));color:var(--mute)}
+.nft p{margin:0}.nft a{color:var(--ink)}.nft .err{color:var(--acc2)}.nft .hot{min-height:52px;margin-top:6px}
+.nfb{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}
+.nfb i{display:block;height:100%;width:0;background:var(--hot);border-radius:9px;transition:width .25s ease}
+.nfc{display:flex;gap:7px;overflow-x:auto;padding:2px 18px 10px;flex:none;scrollbar-width:none}
+.nfc::-webkit-scrollbar{display:none}
+.nfc .chip{background:var(--bg)}.nfc .chip[aria-pressed=true]{background:var(--ink)}
+.nfa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;color:var(--mute);font-size:14px;flex:none}
+.nfa button{border:0;background:none;padding:0;font-size:14px;white-space:nowrap}
+.nfl{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 12px;min-height:0;flex:1}
+.nfr{display:flex;align-items:center;gap:8px;height:80px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 80px}
+.nfk{display:grid;grid-template-columns:44px minmax(0,1fr) 26px;gap:12px;align-items:center;flex:1;min-height:72px;padding:0;border:0;border-radius:10px;background:none;text-align:left;font-weight:400}
+.nfk:active{transform:none}
+.nfk .pp{width:44px;border-radius:7px}.nfk .pp::before{font-size:14px}
+.nfx b{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nfx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:13px;line-height:1.3;margin-top:2px}
+.nfk i{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;color:transparent}
+.nfk i .ic{width:16px;height:16px;stroke-width:3.4}
+.nfr.on .nfk i{background:var(--hot);border-color:var(--hot);color:#fff}
+.nfr:not(.on) .pp,.nfr:not(.on) .nfx,.nfr:not(.on) .nfs{opacity:.5}
+.nfs{width:78px;padding:0;font-size:14px;flex:none;background:var(--bg)}
+#nfd .fa .hot{flex:1}#nfd .fa .hot:disabled{opacity:.45}
+.done{content-visibility:auto;contain-intrinsic-size:auto 230px}
 #syn{width:min(440px,calc(100vw - 24px))}
 #syn .in{display:grid;gap:14px;padding:4px 24px calc(24px + var(--sb));overscroll-behavior:contain;overflow-y:auto;max-height:78vh}
 #syn p{margin:0;color:var(--mute);font-size:15px}
@@ -277,6 +304,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
   dialog.out{transform:translateY(100%)!important;transition:transform .2s cubic-bezier(.4,0,.9,.6)!important;pointer-events:none}
   dialog.out::backdrop{opacity:0;animation:none}
   #frm{max-height:inherit}
+  #nfd:has(.nfl){height:92vh;height:92dvh}
   /* search fills the screen, so the keyboard only takes away from the bottom */
   #dlg:has(#frm[data-step="1"]){top:0;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding-top:var(--st);animation-name:rise}
   @keyframes rise{from{opacity:0;transform:translateY(24px)}}
@@ -338,7 +366,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
 
 <main class="wrap" id="main" role="tabpanel"><div class="blank"><h2>Lädt …</h2></div></main>
 
-<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="synb" hidden>Geräte verbinden</button><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><p class="cr">Streaming-Daten von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
+<footer class="wrap foot"><p id="note" hidden></p><div><button type="button" id="synb" hidden>Geräte verbinden</button><button type="button" id="nfbtn">Netflix-Verlauf laden</button><button type="button" id="exp">Liste sichern</button><button type="button" id="imp">Liste laden</button></div><p class="cr">Streaming-Daten von JustWatch über <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. Diese Seite nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</p><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden></footer>
 
 <button type="button" class="hot fab" data-go="add" aria-label="Titel hinzufügen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="bar" aria-label="Hauptmenü">
@@ -372,6 +400,7 @@ form input,form textarea{min-height:46px;border-radius:14px;border:1px solid var
     <div class="fa s2"><button type="button" id="del">Löschen</button><button type="submit" class="hot" id="ok">Speichern</button></div>
   </form>
 </dialog>
+<dialog id="nfd" aria-labelledby="nfh"><div class="dh"><h2 id="nfh">Netflix-Verlauf</h2><button type="button" class="ico" id="nfx" aria-label="Schließen">✕</button></div><div id="nfin"></div><input type="file" id="nff" accept=".csv,text/csv,text/plain" hidden></dialog>
 <dialog id="syn" aria-labelledby="synh"><div class="dh"><h2 id="synh">Geräte verbinden</h2><button type="button" class="ico" id="synx" aria-label="Schließen">✕</button></div><div class="in" id="synin"></div></dialog>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo">Rückgängig</button><div id="tst" role="group" aria-label="Deine Bewertung" hidden></div></div>
 <div id="inst"></div>
@@ -464,8 +493,8 @@ function render(){
   if(tab==='soon'){put$('main',pill+soonView(v));return}
   put$('main',pill+ORDER.map(s=>{
     const g=v.filter(i=>i.st===s);if(!g.length)return'';
-    const shelf=s==='laeuft',closed=s==='fertig'&&!open.fertig;
-    return `<section class="sec"><div class="sh"><h2>${ST[s]}</h2><span class="cnt">${g.length}</span>${s==='fertig'?`<button type="button" class="tog" data-act="tog">${closed?'Anzeigen':'Ausblenden'}</button>`:''}</div>${closed?'':`<div class="${shelf?'shelf':'grid'}">${g.map(poster).join('')}</div>`}</section>`;
+    const shelf=s==='laeuft',fold=s==='fertig'||(s==='pause'&&g.length>12),closed=fold&&!open[s];
+    return `<section class="sec"><div class="sh"><h2>${ST[s]}</h2><span class="cnt">${g.length}</span>${fold?`<button type="button" class="tog" data-act="tog" data-s="${s}">${closed?'Anzeigen':'Ausblenden'}</button>`:''}</div>${closed?'':`<div class="${shelf?'shelf':'grid'}">${g.map(poster).join('')}</div>`}</section>`;
   }).join(''));
 }
 
@@ -562,7 +591,9 @@ function openDlg(it){
   $('more').open=!!it?.note;closeSug();$('pfh').textContent='';sel=it?.img?{img:it.img,ref:it.ref,year:it.year,title:it.title,tt:it.tt,imdb:it.imdb,rts:it.rts}:null;noPic=false;showSel();
   if(it?.ref)findPf({title:it.title,names:[it.title],year:it.year,ref:it.ref,kind:it.type,tt:it.tt},!it.pf&&!it.pft);
   $('del').hidden=!it;$('frm').dataset.step=it?2:1;showDlg($('dlg'));step(it?2:1);$('s2').scrollTop=0;
-  if(it){loadNx(it,it.id);$('ok').focus({focusVisible:false})}else{N.run++;N.nx=null;drawNx({},null,false)}
+  if(it){loadNx(it,it.id);
+    if(it.tt&&!it.imdb)rating(it.tt,it.type==='Film').then(v=>{const c=items.get(it.id);if(!v||!c||c.imdb)return;const nu={...c,imdb:v,rts:Date.now()};items.set(nu.id,nu);if(sel&&sel.tt===it.tt){sel.imdb=v;sel.rts=nu.rts;showSel()}render();Promise.resolve(save(nu)).catch(()=>{})}).catch(()=>{});
+    $('ok').focus({focusVisible:false})}else{N.run++;N.nx=null;drawNx({},null,false)}
 }
 $('frm').addEventListener('submit',e=>{
   e.preventDefault();const title=$('f_title').value.replace(/\s+/g,' ').trim();if(!title)return;
@@ -923,7 +954,7 @@ function upCard(it,c,big){
 }
 function soonView(v){
   const l=v.map(it=>({it,c:coming(it)})).sort((a,b)=>(a.c?.o||0)-(b.c?.o||0));
-  const G=[['Das kommt',x=>x.c,1],['Gerade nichts Neues',x=>!x.c,0]];
+  const G=[['Das kommt',x=>x.c,1],['Gerade nichts Neues',x=>!x.c&&x.it.st!=='fertig',0]];
   return G.map(([t,f,big])=>{const g=l.filter(f);return g.length?`<section class="sec"><div class="sh"><h2>${t}</h2><span class="cnt">${g.length}</span></div><div class="ups${big?' lg':''}">${g.map(x=>upCard(x.it,x.c,big)).join('')}</div></section>`:''}).join('');
 }
 let N={run:0,nx:null};
@@ -944,7 +975,7 @@ async function loadNx(x,id){
 // background: dates for the whole list, then headlines, slowly
 const skipD=new Set(),skipN=new Set();
 async function dateNext(){
-  const it=[...items.values()].find(i=>i.ref&&!skipD.has(i.id)&&datesOld(i.nx));if(!it)return false;
+  const it=[...items.values()].find(i=>i.ref&&!skipD.has(i.id)&&datesOld(i.nx)&&(i.st!=='fertig'||!i.nx||(i.type!=='Film'&&Date.now()-i.nx.at>7*DAY)));if(!it)return false;
   try{const n=await dates(it),cur=items.get(it.id);if(cur&&cur.ref===it.ref){const nu={...cur,nx:keepNews(cur.nx,n)};items.set(nu.id,nu);render();await save(nu)}}catch{skipD.add(it.id)}
   await wait(/^al/.test(it.ref)?2100:700);return true;
 }
@@ -952,7 +983,7 @@ let newsing=false,tries=0;
 async function newsLoop(){
   if(newsing)return;newsing=true;
   try{for(;;){
-    const it=[...items.values()].find(i=>i.ref&&i.nx&&!skipN.has(i.id)&&wantsNews(i,i.nx)&&newsOld(i.nx));if(!it)break;
+    const it=[...items.values()].find(i=>i.ref&&i.nx&&i.st!=='fertig'&&!skipN.has(i.id)&&wantsNews(i,i.nx)&&newsOld(i.nx));if(!it)break;
     try{const h=await headlines(it,it.nx),cur=items.get(it.id);if(cur?.nx&&cur.ref===it.ref){const nu={...cur,nx:{...cur.nx,...h}};items.set(nu.id,nu);render();await save(nu)};tries=0}catch{if(++tries>2){skipN.add(it.id);tries=0}else await wait(30000)}
     await wait(6000);
   }}finally{newsing=false}
@@ -1016,7 +1047,7 @@ $('main').addEventListener('click',e=>{
   if(b.dataset.act==='new')return openDlg();
   if(b.dataset.act==='addq'){openDlg();$('f_q').value=F.q.trim();return suggest()}
   if(b.dataset.act==='reset'){F.q='';F.type='Alle';F.pf='';$('q').value='';return render()}
-  if(b.dataset.act==='tog'){open.fertig=!open.fertig;return render()}
+  if(b.dataset.act==='tog'){open[b.dataset.s]=!open[b.dataset.s];return render()}
   if(b.dataset.act==='nopf'){F.pf='';return render()}
   const it=items.get(b.dataset.id);if(!it)return;
   if(b.dataset.act==='next'){const n=nextSt(it);if(n&&Date.now()-lastTap>400){lastTap=Date.now();moveOn(it,n[0],b)}return}
@@ -1087,9 +1118,12 @@ const REPO='AndreasAnastasov/watchlist-daten',FILE='liste.json',SITE='https://an
 const gone=()=>{try{return JSON.parse(localStorage.getItem(GK)||'{}')}catch{return {}}};
 const key=()=>{try{return localStorage.getItem(TK)||''}catch{return ''}};
 let writeAll=null,syT,syAt=0,syBusy=false,syMore=false,syErr='',syDue=0;
+let syTag='',syLast=null;
 async function gh(path,opt={}){
-  const r=await fetch(`https://api.github.com/repos/${REPO}${path}`,{cache:'no-store',signal:AbortSignal.timeout(15000),...opt,headers:{Authorization:'Bearer '+key(),Accept:'application/vnd.github+json'}});
-  if(r.ok)return r.json();const e=Error('github '+r.status);e.status=r.status;throw e;
+  const r=await fetch(`https://api.github.com/repos/${REPO}${path}`,{cache:'no-store',signal:AbortSignal.timeout(15000),...opt,headers:{Authorization:'Bearer '+key(),Accept:'application/vnd.github+json',...(opt.tag&&syTag?{'If-None-Match':syTag}:{})}});
+  if(opt.tag&&r.status===304&&syLast)return syLast;
+  if(r.ok){const j=await r.json();if(opt.tag){syTag=r.headers.get('etag')||'';syLast=j}return j}
+  const e=Error('github '+r.status);e.status=r.status;throw e;
 }
 const to64=t=>{const b=new TextEncoder().encode(t);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
 const from64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -1114,7 +1148,7 @@ async function sync(force){
   if(!key()||!writeAll)return;if(syBusy){syMore=true;return}
   syBusy=true;syDue=0;clearTimeout(syT);
   try{for(let n=0;;n++){
-    let d=null;try{d=await gh('/contents/'+FILE)}catch(e){if(e.status!==404)throw e;await gh('')} // 404: no file yet, or no access at all
+    let d=null;try{d=await gh('/contents/'+FILE,{tag:true})}catch(e){if(e.status!==404)throw e;await gh('')} // 404: no file yet, or no access at all
     let far={items:[],del:{}},raw='';
     if(d){raw=from64(d.content||(await gh('/git/blobs/'+d.sha)).content);far=JSON.parse(raw)}
     const theirs=new Map((Array.isArray(far.items)?far.items:[]).filter(i=>i&&typeof i.id==='string'&&typeof i.title==='string').map(i=>[i.id,i]));
@@ -1135,7 +1169,7 @@ function synNote(){
 }
 const keyIn=t=>(/(github_pat_\w{20,}|gh[a-z]_\w{20,})/.exec(t||'')||[])[1]||'';
 async function connect(k){
-  localStorage.setItem(TK,k);syErr='';await sync(true);
+  localStorage.setItem(TK,k);syErr='';syTag='';syLast=null;await sync(true);
   if(syErr&&!/keine Verbindung/.test(syErr)){const m=syErr;localStorage.removeItem(TK);syErr='';synNote();return m}
   return '';
 }
@@ -1172,6 +1206,151 @@ $('syn').addEventListener('click',async e=>{
   $('synin').innerHTML=`<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><p>Scanne den Code mit der Handy-Kamera. Zeig ihn niemandem, er öffnet deine Liste.</p><p>Liegt die Watchlist auf dem iPhone schon als App auf dem Startbildschirm? Dann im geöffneten Safari unten auf „Verbundene Geräte“, den Schlüssel kopieren und in der App einfügen.</p>`;
 });
 
+// ---- Netflix history (CSV from the account page): rows become titles
+const SEAS=/^((staffel|season|teil|part|buch|book|kapitel|chapter|volume|band|saison|temporada|sezon|series)\s+(\d+|[ivx]+|eins|zwei|drei|vier|f[üu]nf|sechs|sieben|acht|neun|zehn)|miniserie|limited series|spezial|specials?)\b/i;
+function csvRows(t){
+  const out=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');
+  for(let i=0;i<t.length;i++){const k=t[i];if(q){if(k==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=k}
+    else if(k==='"')q=true;else if(k===','){row.push(c);c=''}else if(k==='\n'){row.push(c);out.push(row);row=[];c=''}else if(k!=='\r')c+=k}
+  if(c||row.length){row.push(c);out.push(row)}return out;
+}
+// 12/15/26 or 15.12.26 or 2026-12-15; usDate tells month-first from day-first files
+function nfDate(s,us){const p=String(s).split(/\D+/).filter(Boolean).map(Number);if(p.length<3)return 0;
+  let [a,b,y]=p;if(a>31)return new Date(p[0],p[1]-1,p[2],12).getTime();if(y<100)y+=2000;return new Date(y,(us?a:b)-1,us?b:a,12).getTime()||0}
+function nfGroup(rows){
+  const body=rows.slice(1).filter(r=>r.length>1&&r[0].trim()),us=body.some(r=>+r[1].split(/\D+/)[1]>12)||(/\//.test(body[0]?.[1]||'')&&!body.some(r=>+r[1].split(/\D+/)[0]>12));
+  const m=new Map(),single=new Map(),add=(map,name,ep,at,season)=>{const k=norm(name);if(!k)return;const g=map.get(k)||map.set(k,{name,eps:new Set(),first:at,last:at,season}).get(k);g.eps.add(ep);g.first=Math.min(g.first,at);g.last=Math.max(g.last,at)};
+  for(const [t0,d] of body){
+    const t=t0.trim();if(t[0]===':')continue; // a few rows have lost their name
+    if(/\((trailer|teaser)\)|\b(trailer|teaser)\b\s*\d*$/i.test(t))continue;
+    const s=t.split(': ');if(s.length>2&&s[0]===s[1])s.shift();
+    const i=s.findIndex((x,n)=>n>0&&(SEAS.test(x.trim())||new RegExp('^'+norm(s[0])+' \\d+$').test(norm(x)))),at=nfDate(d,us);
+    if(i>0&&s.length>i+1)add(m,s.slice(0,i).join(': '),t,at,true);else add(single,t,t,at,false);
+  }
+  // no season in the name: several with the same start are episodes, if that start is a series
+  const loose=new Map();for(const g of single.values()){const h=g.name.split(': ')[0],k=norm(h);(loose.get(k)||loose.set(k,{name:h,list:[]}).get(k)).list.push(g)}
+  return {series:m,loose};
+}
+const nfSeen=new Map();
+async function nfFind(kind,name,loose){
+  const key=kind+norm(name);if(!nfSeen.has(key))nfSeen.set(key,tmdbGet('search/'+kind,'&language=de-DE&query='+encodeURIComponent(name)).then(d=>d.results||[]));
+  let l;try{l=await nfSeen.get(key)}catch(e){nfSeen.delete(key);throw e}
+  const q=norm(name),T=r=>[r.title,r.name,r.original_title,r.original_name].filter(Boolean).map(norm),big=(a,b)=>(b.vote_count||0)-(a.vote_count||0);
+  const hit=l.filter(r=>T(r).includes(q)).sort(big)[0];if(hit)return {r:hit,sure:true};
+  if(!loose)return null;
+  // nearly the same: one name holds the other, or most words agree
+  const w=new Set(q.split(' ').filter(x=>x.length>2));
+  const near=l.find(r=>T(r).some(t=>(t.length>4&&q.startsWith(t+' '))||(q.length>4&&t.startsWith(q+' '))||(w.size>1&&[...w].filter(x=>t.split(' ').includes(x)).length/w.size>=.7)));
+  return near?{r:near,sure:false}:null;
+}
+const nfShort=n=>n.split(/\s+[–—-]\s+/)[0];
+async function nfTv(n){return await nfFind('tv',n)||await nfFind('tv',n,true)||(nfShort(n)!==n&&await nfFind('tv',nfShort(n),true))||null}
+async function nfFilm(n){return await nfFind('movie',n,true)||(nfShort(n)!==n&&nfShort(n).length>4&&await nfFind('movie',nfShort(n)))||null}
+// what a row stands for: a film, or episodes of a series
+async function nfResolve(rows,tick){
+  const {series,loose}=nfGroup(rows),jobs=[],out=new Map(),lost=[];
+  const put=(kind,f,name,g)=>{
+    if(!f){lost.push({name,...g});return}
+    const k=kind+f.r.id,o=out.get(k);if(o){g.eps.forEach(e=>o.eps.add(e));o.first=Math.min(o.first,g.first);o.last=Math.max(o.last,g.last);o.sure=o.sure||f.sure}
+    else out.set(k,{kind,r:f.r,sure:f.sure,name,eps:new Set(g.eps),first:g.first,last:g.last});
+  };
+  const sum=l=>({eps:new Set(l.flatMap(g=>[...g.eps])),first:Math.min(...l.map(g=>g.first)),last:Math.max(...l.map(g=>g.last))});
+  for(const [k,g] of series){const extra=loose.get(k);loose.delete(k);jobs.push(async()=>{const s=extra?sum([g,...extra.list]):g;put('tv',await nfTv(g.name),g.name,s)})}
+  for(const {name,list} of loose.values())jobs.push(async()=>{
+    const bare=list.filter(g=>g.name===name);let rest=list.filter(g=>g.name!==name);const ep=rest.some(g=>/: (folge|episode|pilotfolge|kapitel) ?\d*$/i.test(g.name));
+    if(rest.length&&rest.length<5&&!ep){const left=[];for(const g of rest){const f=await nfFind('movie',g.name);f?put('movie',f,g.name,g):left.push(g)}rest=left}
+    if(rest.length){
+      const tv=await nfFind('tv',name)||(rest.length>1||ep?await nfTv(name):null);
+      if(tv)put('tv',tv,name,sum(rest));
+      else{const no=[];for(const g of rest){const f=await nfFilm(g.name);f?put('movie',f,g.name,g):no.push(g)}if(no.length)lost.push({name:no.length>1?name:no[0].name,...sum(no)})}
+    }
+    for(const g of bare){const f=await nfFind('movie',g.name);if(f){put('movie',f,g.name,g);continue}const t=await nfFind('tv',g.name);if(t)put('tv',t,g.name,g);else put('movie',await nfFilm(g.name),g.name,g)}
+  });
+  let n=0;const all=[...jobs];const work=async()=>{for(let j;j=all.shift();){try{await j()}catch{await wait(1500);await j()}tick?.(++n,jobs.length)}};
+  await Promise.all(Array.from({length:8},work));
+  return {list:[...out.values()],lost};
+}
+
+// what the list needs to know about a hit: IMDb number, number of episodes, whether it goes on
+async function nfDetail(o){
+  const film=o.kind==='movie',d=await tmdbGet(o.kind+'/'+o.r.id,'&language=de-DE&append_to_response=external_ids'),now=Date.now();
+  const jp=o.r.original_language==='ja'&&(o.r.genre_ids||[]).includes(16),tt=d.external_ids?.imdb_id||d.imdb_id||'',total=d.number_of_episodes||0,n=o.eps.size;
+  const next=d.next_episode_to_air,ended=film||/^(Ended|Canceled)$/.test(d.status||'');
+  const st=film||(total&&n>=total*.7)?'fertig':now-o.last<60*DAY?'laeuft':'pause';
+  return {id:(film?'nm':'nt')+o.r.id,film,n,total,kid:(o.r.genre_ids||[]).some(g=>g===10762||(film&&g===10751)),sure:o.sure,name:o.name,first:o.first,last:o.last,
+    it:{title:d.title||d.name||o.name,type:jp?'Anime':film?'Film':'Serie',st,pf:'Netflix',pft:1,nf:1,rate:0,note:'',img:d.poster_path?'https://image.tmdb.org/t/p/w342'+d.poster_path:'',ref:tt,tt,imdb:'',year:String(d.release_date||d.first_air_date||'').slice(0,4),
+      // finished titles are looked up when opened, not hundreds at once
+      rts:st==='fertig'?now:0,nx:{at:now-(st==='fertig'?Math.random()*6*DAY:0),what:next?`Staffel ${next.season_number}`:'',d:next?.air_date||'',ended,sn:d.number_of_seasons||0}}};
+}
+let nfL=[],nfF='Alle',nfInfo='',nfRun=0;
+const SKIP='watchlist-nf-skip',skipped=()=>{try{return new Set(JSON.parse(localStorage.getItem(SKIP)||'[]'))}catch{return new Set()}};
+const nfIn=$('nfin'),NFF={Alle:()=>true,Serien:r=>r.it.type==='Serie',Animes:r=>r.it.type==='Anime',Filme:r=>r.it.type==='Film',Kinder:r=>r.kid,'Nur reingeschaut':r=>r.peek,'Bitte prüfen':r=>!r.sure};
+function nfStart(err){
+  $('nfh').textContent='Netflix-Verlauf';
+  nfIn.innerHTML=`<div class="nft"><p>1. Öffne am PC <a href="https://www.netflix.com/viewingactivity" target="_blank" rel="noopener noreferrer">deinen Netflix-Verlauf</a> und wähl dein Profil.</p><p>2. Drück ganz unten auf „Alle herunterladen“.</p><p>3. Wähl die Datei hier aus. Sie bleibt auf diesem Gerät, nur die Titel gehen an die Postersuche.</p>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button type="button" class="hot" data-n="file">Datei auswählen</button></div>`;
+}
+function nfDraw(){
+  const l=nfL.filter(NFF[nfF]),on=nfL.filter(r=>r.on).length,tabs=Object.keys(NFF).map(k=>[k,nfL.filter(NFF[k]).length]).filter(([k,n])=>k==='Alle'||n);
+  $('nfh').textContent=`${nfL.length} Titel gefunden`;
+  nfIn.innerHTML=`<div class="nfc">${tabs.map(([k,n])=>`<button type="button" class="chip" data-f="${esc(k)}" aria-pressed="${k===nfF}">${esc(k)} <em>${n}</em></button>`).join('')}</div>
+  <div class="nfa"><span>${esc(nfInfo)}</span><button type="button" data-n="all">${l.every(r=>r.on)?'Alle abwählen':'Alle auswählen'}</button></div>
+  <div class="nfl">${l.map(r=>`<div class="nfr${r.on?' on':''}" data-r="${esc(r.id)}"><button type="button" class="nfk" data-n="on" aria-pressed="${r.on}" aria-label="${esc(r.it.title)} übernehmen"><span class="pp">${pic(r.it.img.replace('/w342/','/w92/'))}</span><span class="nfx"><b>${esc(r.it.title)}</b><small>${esc(nfSub(r))}</small></span><i>${icon('ok')}</i></button><button type="button" class="nfs" data-n="st" aria-label="Status von ${esc(r.it.title)}: ${STS[r.it.st]}">${STS[r.it.st]}</button></div>`).join('')}</div>
+  <div class="fa"><button type="button" class="hot" data-n="go"${on?'':' disabled'}>${on} übernehmen</button></div>`;
+}
+const nfSub=r=>[r.cur?'schon auf deiner Liste':'',r.film?r.it.year:`${r.n}${r.total>=r.n?' von '+r.total:''} Folgen`,'zuletzt '+new Date(r.last).toLocaleDateString('de-DE',{month:'2-digit',year:'numeric'}),r.sure?'':`Netflix: ${r.name}`].filter(Boolean).join(' · ');
+async function nfRead(f){
+  const run=++nfRun,rows=csvRows(await f.text());
+  if(rows.length<2||rows[0].length<2||!nfDate(rows[1]?.[1]||'',true))return nfStart('Das ist kein Netflix-Verlauf. Die Datei heißt NetflixViewingHistory.csv.');
+  $('nfh').textContent='Einen Moment …';nfIn.innerHTML=`<div class="nft"><p id="nfp" role="status">Deine Titel werden erkannt.</p><div class="nfb"><i id="nfi"></i></div></div>`;
+  const live=()=>nfRun===run&&$('nfd').open,bar=x=>{if(live())$('nfi').style.width=Math.round(x*100)+'%'};
+  try{
+    const {list,lost}=await nfResolve(rows,(n,all)=>bar(n/all/2));if(!live())return;
+    $('nfp').textContent='Poster und Folgen werden geholt.';
+    const out=[],todo=[...list];let n=0,bad=0;
+    await Promise.all(Array.from({length:10},async()=>{for(let o;(o=todo.shift())&&live();){let r=null;for(let k=0;k<2&&!r;k++)try{r=await nfDetail(o)}catch{await wait(1200)}r?out.push(r):bad++;bar(.5+ ++n/list.length/2)}}));
+    if(!live())return;
+    // already there: only worth a row if it was planned and has been watched since
+    const no=skipped(),byT=new Map(),byN=new Map();for(const i of items.values()){if(i.tt)byT.set(i.tt,i);byN.set(norm(i.title)+'|'+(i.type==='Film'),i)}
+    let had=0;nfL=[];
+    for(const r of out){
+      const cur=items.get(r.id)||(r.it.tt&&byT.get(r.it.tt))||byN.get(norm(r.it.title)+'|'+r.film);
+      if(cur){if(cur.st!=='geplant'||r.last<(cur.added||0)-DAY){had++;continue}r.cur=cur.id}
+      r.peek=!r.film&&r.n===1&&r.total>1;r.on=r.sure&&!r.peek&&!no.has(r.id);nfL.push(r);
+    }
+    nfL.sort((a,b)=>b.last-a.last);nfF='Alle';
+    nfInfo=[had&&`${had} schon drin`,(lost.length+bad)&&`${lost.length+bad} nicht erkannt`].filter(Boolean).join(', ')||'Tipp ab, was nicht rein soll.';
+    if(!nfL.length)return nfStart(had?'Alles aus der Datei ist schon auf deiner Liste.':'In der Datei wurde nichts erkannt.');
+    nfDraw();
+  }catch{if(live())nfStart('Gerade keine Verbindung zur Titelsuche. Versuch es gleich noch einmal.')}
+}
+async function nfTake(){
+  const pickd=nfL.filter(r=>r.on),now=Date.now(),was=pickd.map(r=>[r.cur||r.id,r.cur?items.get(r.cur):null]);let last;
+  for(const r of pickd){
+    const old=r.cur&&items.get(r.cur);
+    last=old?{...old,st:r.it.st,upd:r.last,ed:now,mod:now}:{...r.it,id:r.id,upd:r.last,added:r.first,ed:now,mod:now};
+    items.set(last.id,last);if(!writeAll)await save(last);
+  }
+  const no=skipped();nfL.forEach(r=>r.on?no.delete(r.id):no.add(r.id));try{localStorage.setItem(SKIP,JSON.stringify([...no]))}catch{}
+  const back=()=>{
+    const d=gone();for(const [id,old] of was){if(old)items.set(id,{...old,ed:Date.now()});else{items.delete(id);d[id]=Date.now();if(!writeAll)Promise.resolve(remove(id)).catch(()=>{})}}
+    if(writeAll){localStorage.setItem(GK,JSON.stringify(d));changed(1500);writeAll().catch(()=>{})}render();
+  };
+  try{if(writeAll&&last)await save(last);shut($('nfd'));render();backfill();flash(`${pickd.length} Titel übernommen`,back)}
+  catch{back();$('nfh').textContent='Speichern fehlgeschlagen'}
+}
+$('nfbtn').addEventListener('click',()=>{nfStart();showDlg($('nfd'))});
+$('nfx').addEventListener('click',()=>shut($('nfd')));
+$('nfd').addEventListener('close',()=>{nfRun++;nfL=[];nfIn.innerHTML=''});
+$('nff').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)nfRead(f)});
+nfIn.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.n,r=nfL.find(x=>x.id===b.closest('.nfr')?.dataset.r),go=nfIn.querySelector('[data-n=go]');
+  if(b.dataset.f){nfF=b.dataset.f;const x=nfIn.querySelector('.nfc').scrollLeft;nfDraw();nfIn.querySelector('.nfc').scrollLeft=x;return}
+  if(a==='file')return $('nff').click();if(a==='go'){b.disabled=true;return nfTake()}
+  if(a==='all'){const l=nfL.filter(NFF[nfF]),on=!l.every(x=>x.on);l.forEach(x=>x.on=on);return nfDraw()}
+  if(a==='st'&&r){const o=['fertig','laeuft','pause'];r.it.st=o[(o.indexOf(r.it.st)+1)%3];b.textContent=STS[r.it.st];b.setAttribute('aria-label',`Status von ${r.it.title}: ${STS[r.it.st]}`);return}
+  if(a==='on'&&r){r.on=!r.on;b.setAttribute('aria-pressed',r.on);b.parentNode.classList.toggle('on',r.on);const n=nfL.filter(x=>x.on).length;go.textContent=`${n} übernehmen`;go.disabled=!n}
+});
+
 // storage
 function localMode(why){
   const K='watchlist-v1';
@@ -1179,7 +1358,7 @@ function localMode(why){
   const write=async()=>{localStorage.setItem(K,JSON.stringify([...items.values()]))};
   addEventListener('storage',e=>{if(e.key!==K)return;items.clear();read().forEach(it=>items.set(it.id,it));render()});
   navigator.storage?.persist?.().catch(()=>{});
-  read().forEach(it=>items.set(it.id,it));save=it=>{it.mod=Date.now();changed(it.mod-(it.ed||0)<3000?1500:15000);return write()};
+  read().forEach(it=>items.set(it.id,it));save=it=>{it.mod=Date.now();changed(it.mod-(it.ed||0)<3000?1500:items.size>150?60000:15000);return write()};
   remove=id=>{const d=gone();d[id]=Date.now();localStorage.setItem(GK,JSON.stringify(d));changed(1500);return write()};
   writeAll=write;$('synb').hidden=false;
   $('note').textContent=why;$('note').hidden=false;loaded=true;render();backfill();startSync();
